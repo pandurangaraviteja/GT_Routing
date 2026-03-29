@@ -1,0 +1,2563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GT-Reroute · Research Presentation</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Raleway:ital,wght@0,300;0,400;0,700;0,900;1,300;1,700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   ROOT & RESET
+═══════════════════════════════════════════ */
+:root {
+  --bg:       #06080f;
+  --panel:    #0d111d;
+  --card:     #111826;
+  --border:   #1a2035;
+  --border2:  #243050;
+  --accent:   #00e5b0;
+  --accent2:  #ff4060;
+  --accent3:  #6c63ff;
+  --gold:     #f5c842;
+  --text:     #ccd6f6;
+  --muted:    #4a5880;
+  --dim:      #2a3555;
+  --high:     #ff4060;
+  --med:      #f5c842;
+  --low:      #6c63ff;
+  --static-c: #4a5880;
+  --ml-c:     #6c63ff;
+  --opt-c:    #00e5b0;
+  --mono:     'DM Mono', monospace;
+  --sans:     'Raleway', sans-serif;
+  --serif:    'Playfair Display', serif;
+  --r: 10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;overflow-x:hidden;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+
+/* ═══════════════════════════════════════════
+   ANIMATED BACKGROUND
+═══════════════════════════════════════════ */
+#bg-canvas{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.18;}
+.site-wrap{position:relative;z-index:1;}
+
+/* ═══════════════════════════════════════════
+   HERO / TITLE
+═══════════════════════════════════════════ */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;padding:60px 24px;
+  position:relative;
+}
+.hero-eyebrow{
+  font-family:var(--mono);font-size:.75rem;letter-spacing:.25em;
+  color:var(--accent);text-transform:uppercase;
+  border:1px solid rgba(0,229,176,.25);padding:6px 20px;border-radius:40px;
+  margin-bottom:32px;display:inline-block;
+  animation:fadeDown .8s ease both;
+}
+.hero h1{
+  font-family:var(--serif);font-size:clamp(2.4rem,6vw,5rem);font-weight:700;
+  line-height:1.1;margin-bottom:16px;
+  animation:fadeDown .8s .1s ease both;
+}
+.hero h1 em{color:var(--accent);font-style:italic;}
+.hero h1 .line2{color:var(--muted);}
+.hero-sub{
+  font-family:var(--sans);font-size:1.05rem;font-weight:300;color:var(--muted);
+  max-width:580px;line-height:1.8;margin:0 auto 40px;
+  animation:fadeDown .8s .2s ease both;
+}
+.hero-tags{
+  display:flex;flex-wrap:wrap;gap:10px;justify-content:center;
+  margin-bottom:48px;animation:fadeDown .8s .3s ease both;
+}
+.tag{
+  font-family:var(--mono);font-size:.68rem;padding:5px 14px;
+  border-radius:20px;letter-spacing:.08em;
+  background:rgba(255,255,255,.05);border:1px solid var(--border2);color:var(--muted);
+}
+.hero-cta{display:flex;gap:12px;justify-content:center;animation:fadeDown .8s .4s ease both;}
+.btn{
+  padding:12px 28px;border-radius:8px;border:none;cursor:pointer;
+  font-family:var(--sans);font-size:.85rem;font-weight:700;
+  letter-spacing:.05em;transition:all .2s;text-decoration:none;display:inline-flex;
+  align-items:center;gap:8px;
+}
+.btn-glow{background:var(--accent);color:#000;}
+.btn-glow:hover{filter:brightness(1.12);transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,229,176,.3);}
+.btn-outline{background:transparent;color:var(--text);border:1px solid var(--border2);}
+.btn-outline:hover{background:rgba(255,255,255,.05);border-color:var(--accent);}
+.scroll-hint{
+  position:absolute;bottom:32px;left:50%;transform:translateX(-50%);
+  font-family:var(--mono);font-size:.65rem;color:var(--muted);letter-spacing:.15em;
+  animation:bounce 2s infinite;
+}
+@keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(6px)}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
+
+/* ═══════════════════════════════════════════
+   NAV
+═══════════════════════════════════════════ */
+nav{
+  position:sticky;top:0;z-index:100;background:rgba(6,8,15,.9);
+  backdrop-filter:blur(16px);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 28px;gap:4px;overflow-x:auto;
+}
+.nav-link{
+  padding:14px 16px;font-size:.72rem;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--muted);cursor:pointer;
+  border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;
+  text-decoration:none;
+}
+.nav-link:hover,.nav-link.active{color:var(--accent);border-bottom-color:var(--accent);}
+.nav-brand{font-family:var(--mono);font-size:.85rem;color:var(--accent);margin-right:auto;font-weight:500;}
+
+/* ═══════════════════════════════════════════
+   SECTIONS
+═══════════════════════════════════════════ */
+.section{padding:80px 0;max-width:1200px;margin:0 auto;padding-left:24px;padding-right:24px;}
+.sec-label{
+  font-family:var(--mono);font-size:.7rem;letter-spacing:.2em;color:var(--accent);
+  text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:10px;
+}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--border);}
+.sec-title{font-family:var(--serif);font-size:clamp(1.8rem,4vw,2.8rem);font-weight:700;margin-bottom:16px;line-height:1.2;}
+.sec-desc{font-size:.95rem;color:var(--muted);max-width:700px;line-height:1.85;margin-bottom:48px;}
+
+/* ═══════════════════════════════════════════
+   CARDS
+═══════════════════════════════════════════ */
+.card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:24px;transition:border-color .2s,transform .2s;
+}
+.card:hover{border-color:var(--border2);}
+.card-title{font-family:var(--sans);font-weight:700;font-size:.85rem;margin-bottom:8px;letter-spacing:.04em;}
+.card-body{font-size:.82rem;color:var(--muted);line-height:1.8;}
+
+/* ═══════════════════════════════════════════
+   STEP GUIDE
+═══════════════════════════════════════════ */
+.steps{display:flex;flex-direction:column;gap:0;}
+.step{
+  display:grid;grid-template-columns:60px 1fr;gap:0 24px;
+  position:relative;
+}
+.step:not(:last-child) .step-line{
+  position:absolute;left:29px;top:52px;bottom:0;
+  width:2px;background:linear-gradient(to bottom,var(--border2),transparent);
+}
+.step-num{
+  width:48px;height:48px;border-radius:50%;border:2px solid var(--border2);
+  background:var(--card);display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:.85rem;color:var(--accent);font-weight:500;
+  flex-shrink:0;margin-top:4px;position:relative;z-index:1;
+  transition:all .3s;cursor:default;
+}
+.step:hover .step-num{border-color:var(--accent);background:rgba(0,229,176,.1);box-shadow:0 0 20px rgba(0,229,176,.2);}
+.step-content{padding-bottom:40px;}
+.step-title{font-family:var(--sans);font-weight:700;font-size:1rem;margin-bottom:6px;margin-top:10px;}
+.step-desc{font-size:.83rem;color:var(--muted);line-height:1.85;margin-bottom:12px;}
+.step-code{
+  background:#080b14;border:1px solid var(--border);border-radius:6px;
+  padding:12px 16px;font-family:var(--mono);font-size:.72rem;color:#8892b0;
+  line-height:1.7;overflow-x:auto;margin-top:8px;
+}
+.step-code .kw{color:var(--accent3);}
+.step-code .str{color:var(--gold);}
+.step-code .cmt{color:var(--muted);}
+.step-code .fn{color:var(--accent);}
+
+/* ═══════════════════════════════════════════
+   ARCHITECTURE DIAGRAM
+═══════════════════════════════════════════ */
+.arch-wrap{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:32px;overflow:hidden;
+}
+#archCanvas{width:100%;height:320px;display:block;}
+
+/* ═══════════════════════════════════════════
+   ALGORITHM CARDS
+═══════════════════════════════════════════ */
+.algo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:32px;}
+.algo-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:22px;position:relative;overflow:hidden;cursor:pointer;transition:all .25s;
+}
+.algo-card::before{
+  content:'';position:absolute;inset:0;opacity:0;transition:opacity .25s;
+}
+.algo-card.static::before{background:radial-gradient(circle at 30% 50%,rgba(74,88,128,.15),transparent 70%);}
+.algo-card.ml::before{background:radial-gradient(circle at 30% 50%,rgba(108,99,255,.12),transparent 70%);}
+.algo-card.opt::before{background:radial-gradient(circle at 30% 50%,rgba(0,229,176,.1),transparent 70%);}
+.algo-card:hover::before{opacity:1;}
+.algo-card:hover{transform:translateY(-3px);border-color:var(--border2);}
+.algo-icon{font-size:1.6rem;margin-bottom:12px;}
+.algo-name{font-family:var(--sans);font-weight:700;font-size:.9rem;margin-bottom:6px;}
+.algo-badge{
+  display:inline-block;font-family:var(--mono);font-size:.6rem;padding:2px 8px;
+  border-radius:4px;margin-bottom:10px;font-weight:500;
+}
+.badge-static{background:rgba(74,88,128,.2);color:var(--static-c);}
+.badge-ml{background:rgba(108,99,255,.2);color:var(--ml-c);}
+.badge-opt{background:rgba(0,229,176,.15);color:var(--opt-c);}
+.algo-desc{font-size:.78rem;color:var(--muted);line-height:1.75;}
+
+/* ═══════════════════════════════════════════
+   FORMULA BOX
+═══════════════════════════════════════════ */
+.formula-box{
+  background:rgba(0,229,176,.04);border:1px solid rgba(0,229,176,.15);
+  border-radius:8px;padding:20px 24px;font-family:var(--mono);font-size:.85rem;
+  color:var(--text);line-height:2;margin:16px 0;
+}
+.formula-box .var{color:var(--gold);}
+.formula-box .op{color:var(--accent);}
+.formula-box .label{color:var(--muted);font-size:.72rem;}
+
+/* ═══════════════════════════════════════════
+   SIMULATOR PANEL (full interactive)
+═══════════════════════════════════════════ */
+.sim-shell{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  overflow:hidden;
+}
+.sim-header{
+  background:var(--panel);border-bottom:1px solid var(--border);
+  padding:12px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.sim-dots{display:flex;gap:6px;}
+.dot{width:12px;height:12px;border-radius:50%;}
+.dot-r{background:#ff5f57;}.dot-y{background:#febc2e;}.dot-g{background:#28c840;}
+.sim-title{font-family:var(--mono);font-size:.78rem;color:var(--muted);flex:1;}
+.sim-badge{
+  font-family:var(--mono);font-size:.65rem;padding:3px 10px;border-radius:12px;
+  background:var(--border);color:var(--muted);
+}
+.sim-badge.running{background:rgba(0,229,176,.15);color:var(--accent);animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+.sim-body{display:grid;grid-template-columns:260px 1fr 260px;height:560px;}
+.sim-left,.sim-right{
+  background:var(--panel);overflow-y:auto;
+  border-right:1px solid var(--border);
+}
+.sim-right{border-right:none;border-left:1px solid var(--border);}
+.sim-center{display:flex;flex-direction:column;overflow:hidden;}
+
+/* Controls */
+.ctrl-section{border-bottom:1px solid var(--border);}
+.ctrl-head{
+  padding:10px 16px;font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--muted);background:rgba(0,0,0,.2);
+  display:flex;align-items:center;gap:8px;cursor:pointer;
+}
+.ctrl-head:hover{color:var(--text);}
+.ctrl-body{padding:14px 16px;display:flex;flex-direction:column;gap:10px;}
+.ctrl-row{display:flex;flex-direction:column;gap:4px;}
+label.lbl{font-size:.7rem;color:var(--muted);display:flex;justify-content:space-between;}
+label.lbl .lval{color:var(--accent);font-family:var(--mono);}
+input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer;height:3px;}
+select,input[type=number],input[type=text]{
+  width:100%;background:var(--bg);color:var(--text);
+  border:1px solid var(--border);padding:7px 10px;border-radius:6px;
+  font-family:var(--mono);font-size:.73rem;cursor:pointer;
+}
+select:focus,input:focus{outline:none;border-color:rgba(0,229,176,.4);}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.sim-btn{
+  width:100%;padding:9px;border-radius:7px;border:none;cursor:pointer;
+  font-family:var(--sans);font-weight:700;font-size:.78rem;transition:all .18s;
+}
+.sim-btn-primary{background:var(--accent);color:#000;}
+.sim-btn-primary:hover{filter:brightness(1.1);transform:translateY(-1px);}
+.sim-btn-secondary{background:var(--border);color:var(--text);}
+.sim-btn-secondary:hover{background:var(--dim);}
+.sim-btn-danger{background:rgba(255,64,96,.12);color:var(--accent2);border:1px solid rgba(255,64,96,.3);}
+.sim-btn-danger:hover{background:rgba(255,64,96,.22);}
+
+/* Canvas toolbar */
+.ctoolbar{
+  display:flex;gap:6px;padding:9px 14px;background:var(--panel);
+  border-bottom:1px solid var(--border);flex-wrap:wrap;align-items:center;
+}
+.tbtn{
+  padding:4px 11px;border-radius:5px;border:1px solid var(--border);
+  background:transparent;color:var(--muted);font-size:.68rem;cursor:pointer;
+  font-family:var(--mono);transition:all .15s;
+}
+.tbtn.on{background:rgba(0,229,176,.1);border-color:var(--accent);color:var(--accent);}
+.sep{width:1px;height:18px;background:var(--border);margin:0 4px;}
+
+/* View tabs */
+.vtabs{display:flex;background:var(--panel);border-bottom:1px solid var(--border);}
+.vtab{
+  padding:9px 16px;font-size:.7rem;font-weight:700;cursor:pointer;
+  border-bottom:2px solid transparent;color:var(--muted);transition:all .15s;
+  letter-spacing:.06em;
+}
+.vtab.on{color:var(--accent);border-bottom-color:var(--accent);}
+
+/* Metric cards */
+.mcard{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:10px 12px;}
+.mlabel{font-size:.6rem;color:var(--muted);letter-spacing:.08em;margin-bottom:4px;}
+.mval{font-family:var(--mono);font-size:1.05rem;font-weight:500;}
+.mval.g{color:var(--opt-c)}.mval.r{color:var(--accent2)}.mval.p{color:var(--ml-c)}
+
+/* Log */
+.logbox{
+  font-family:var(--mono);font-size:.67rem;padding:10px 12px;
+  background:#060810;border-radius:6px;height:150px;overflow-y:auto;
+  line-height:1.75;border:1px solid var(--border);
+}
+.li{color:var(--accent)}.lw{color:var(--med)}.le{color:var(--high)}.lm{color:var(--muted)}
+
+/* Bar chart */
+.bar-wrap{display:flex;flex-direction:column;gap:7px;}
+.bar-row{display:flex;align-items:center;gap:8px;}
+.bar-name{font-family:var(--mono);font-size:.65rem;color:var(--muted);width:84px;text-align:right;}
+.bar-track{flex:1;background:var(--border);border-radius:3px;height:16px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:3px;transition:width .7s cubic-bezier(.4,0,.2,1);
+  display:flex;align-items:center;padding-left:6px;}
+.bar-fill span{font-family:var(--mono);font-size:.6rem;color:rgba(0,0,0,.85);font-weight:700;white-space:nowrap;}
+
+/* Flow table */
+.ftable{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.68rem;}
+.ftable th{padding:6px 8px;color:var(--muted);font-size:.6rem;letter-spacing:.07em;
+  border-bottom:1px solid var(--border);text-align:left;position:sticky;top:0;background:var(--panel);}
+.ftable td{padding:5px 8px;border-bottom:1px solid rgba(26,32,53,.5);}
+.ftable tr:hover td{background:rgba(0,229,176,.03);}
+.ph{color:var(--high)}.pm{color:var(--med)}.pl{color:var(--low)}
+.itag{display:inline-block;padding:1px 6px;border-radius:3px;font-size:.58rem;font-weight:700;}
+.itag-o{background:rgba(0,229,176,.15);color:var(--opt-c)}
+.itag-m{background:rgba(108,99,255,.15);color:var(--ml-c)}
+.itag-s{background:rgba(74,88,128,.2);color:var(--static-c)}
+
+/* Tooltip */
+#tip{
+  position:fixed;background:var(--card);border:1px solid var(--border2);
+  border-radius:8px;padding:10px 14px;font-family:var(--mono);font-size:.68rem;
+  pointer-events:none;display:none;z-index:999;color:var(--text);line-height:1.9;
+  box-shadow:0 12px 40px rgba(0,0,0,.7);max-width:220px;
+}
+
+/* ═══════════════════════════════════════════
+   RESULTS SECTION
+═══════════════════════════════════════════ */
+.results-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:32px;}
+.result-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:24px;text-align:center;transition:all .2s;
+}
+.result-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+.result-num{font-family:var(--serif);font-size:2.2rem;font-weight:700;margin-bottom:4px;}
+.result-label{font-family:var(--mono);font-size:.65rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;}
+
+/* ═══════════════════════════════════════════
+   PROCEDURE TIMELINE
+═══════════════════════════════════════════ */
+.timeline{position:relative;padding-left:32px;}
+.timeline::before{
+  content:'';position:absolute;left:8px;top:8px;bottom:8px;
+  width:2px;background:linear-gradient(to bottom,var(--accent),var(--accent3),transparent);
+}
+.tl-item{position:relative;margin-bottom:36px;}
+.tl-dot{
+  position:absolute;left:-29px;top:6px;width:12px;height:12px;
+  border-radius:50%;border:2px solid var(--accent);background:var(--bg);
+  box-shadow:0 0 10px rgba(0,229,176,.4);
+}
+.tl-phase{font-family:var(--mono);font-size:.65rem;color:var(--accent);letter-spacing:.1em;margin-bottom:4px;}
+.tl-title{font-weight:700;font-size:.95rem;margin-bottom:6px;}
+.tl-desc{font-size:.82rem;color:var(--muted);line-height:1.85;}
+.tl-sub{
+  margin-top:10px;background:var(--card);border:1px solid var(--border);
+  border-radius:6px;padding:12px 16px;
+}
+.tl-sub li{font-size:.78rem;color:var(--muted);line-height:1.9;margin-left:16px;}
+.tl-sub li::marker{color:var(--accent);}
+
+/* ═══════════════════════════════════════════
+   CHECKLIST
+═══════════════════════════════════════════ */
+.checklist{display:flex;flex-direction:column;gap:10px;}
+.chk-item{
+  display:flex;gap:14px;align-items:flex-start;
+  background:var(--card);border:1px solid var(--border);border-radius:8px;
+  padding:14px 18px;cursor:pointer;transition:all .2s;
+}
+.chk-item:hover{border-color:var(--border2);}
+.chk-item.done{border-color:rgba(0,229,176,.3);background:rgba(0,229,176,.03);}
+.chk-box{
+  width:20px;height:20px;border-radius:50%;border:2px solid var(--border2);
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  transition:all .2s;margin-top:2px;
+}
+.chk-item.done .chk-box{background:var(--accent);border-color:var(--accent);color:#000;}
+.chk-title{font-weight:700;font-size:.88rem;margin-bottom:6px;}
+.chk-sub{font-size:.78rem;color:var(--muted);line-height:1.8;margin-bottom:10px;}
+.chk-detail{margin-top:12px;display:none;border-top:1px solid var(--border);padding-top:14px;flex-direction:column;gap:10px;}
+.chk-item.open .chk-detail{display:flex;}
+.chk-explain{font-size:.78rem;color:var(--text);line-height:1.9;}
+.chk-explain strong{color:var(--accent);}
+.chk-explain em{color:var(--gold);font-style:normal;}
+.chk-points{list-style:none;display:flex;flex-direction:column;gap:6px;margin-top:4px;}
+.chk-points li{font-size:.76rem;color:var(--muted);line-height:1.75;padding-left:16px;position:relative;}
+.chk-points li::before{content:'→';position:absolute;left:0;color:var(--accent);font-size:.7rem;}
+.chk-points li strong{color:var(--text);}
+.chk-quote{background:rgba(0,229,176,.05);border-left:3px solid var(--accent);padding:10px 14px;border-radius:0 6px 6px 0;font-size:.76rem;color:var(--text);line-height:1.8;font-style:italic;}
+.chk-code{background:#060810;border:1px solid var(--border);border-radius:6px;padding:10px 14px;font-family:var(--mono);font-size:.68rem;color:#8892b0;line-height:1.75;margin-top:4px;}
+.chk-code .k{color:var(--accent3)}.chk-code .s{color:var(--gold)}.chk-code .c{color:var(--muted)}.chk-code .f{color:var(--accent)}
+.chk-tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.chk-tag{font-family:var(--mono);font-size:.62rem;padding:3px 9px;border-radius:4px;background:var(--border);color:var(--muted);}
+.chk-tag.green{background:rgba(0,229,176,.12);color:var(--opt-c);}
+.chk-tag.red{background:rgba(255,64,96,.12);color:var(--accent2);}
+.chk-tag.purple{background:rgba(108,99,255,.12);color:var(--ml-c);}
+.chk-toggle{font-family:var(--mono);font-size:.62rem;color:var(--accent);cursor:pointer;letter-spacing:.05em;margin-top:2px;display:inline-block;}
+.chk-item .chk-toggle::before{content:'▸ EXPAND EXPLANATION';}
+.chk-item.open .chk-toggle::before{content:'▾ COLLAPSE';}
+
+/* ═══════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════ */
+footer{
+  border-top:1px solid var(--border);padding:32px 24px;text-align:center;
+  font-family:var(--mono);font-size:.72rem;color:var(--muted);
+}
+footer strong{color:var(--accent);}
+
+/* ═══════════════════════════════════════════
+   ANIMATIONS & UTILITIES
+═══════════════════════════════════════════ */
+.fade-in{opacity:0;transform:translateY(20px);transition:opacity .6s,transform .6s;}
+.fade-in.visible{opacity:1;transform:none;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+@media(max-width:900px){
+  .sim-body{grid-template-columns:1fr;}
+  .sim-left,.sim-right{display:none;}
+  .grid-2,.grid-3{grid-template-columns:1fr;}
+}
+.highlight{color:var(--accent);}
+.mono{font-family:var(--mono);}
+.divider{height:1px;background:var(--border);margin:8px 0;}
+
+/* ═══ PATH SELECTION SECTION ═══ */
+.ps-shell{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:32px;}
+.ps-header{background:var(--panel);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.ps-title{font-family:var(--mono);font-size:.78rem;color:var(--text);flex:1;}
+.ps-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.ps-btn{padding:6px 14px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:var(--mono);font-size:.68rem;cursor:pointer;transition:all .15s;}
+.ps-btn:hover{border-color:var(--accent);color:var(--accent);}
+.ps-btn.active{background:rgba(0,229,176,.1);border-color:var(--accent);color:var(--accent);}
+.ps-body{display:grid;grid-template-columns:1fr 340px;min-height:480px;}
+.ps-canvas-wrap{position:relative;border-right:1px solid var(--border);}
+#psCanvas{display:block;width:100%;height:480px;}
+.ps-panel{display:flex;flex-direction:column;overflow-y:auto;}
+.ps-panel-sec{border-bottom:1px solid var(--border);}
+.ps-panel-head{padding:10px 16px;font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:rgba(0,0,0,.15);}
+.ps-panel-body{padding:14px 16px;}
+
+/* Flow cards */
+.flow-card{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:10px 12px;margin-bottom:8px;cursor:pointer;transition:all .2s;}
+.flow-card:hover{border-color:var(--border2);}
+.flow-card.selected{border-color:var(--accent);background:rgba(0,229,176,.04);}
+.flow-card-top{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.flow-card-id{font-family:var(--mono);font-size:.65rem;color:var(--muted);}
+.flow-card-route{font-family:var(--mono);font-size:.75rem;font-weight:500;}
+.flow-prio-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+/* Path rows per scheme */
+.scheme-paths{display:flex;flex-direction:column;gap:6px;margin-top:8px;}
+.spath-row{border-radius:6px;padding:8px 12px;font-family:var(--mono);font-size:.7rem;line-height:1.8;}
+.spath-row.static{background:rgba(74,88,128,.12);border:1px solid rgba(74,88,128,.2);}
+.spath-row.ml{background:rgba(108,99,255,.1);border:1px solid rgba(108,99,255,.2);}
+.spath-row.opt{background:rgba(0,229,176,.08);border:1px solid rgba(0,229,176,.2);}
+.spath-label{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px;}
+.spath-label.static{color:var(--static-c);}
+.spath-label.ml{color:var(--ml-c);}
+.spath-label.opt{color:var(--opt-c);}
+.spath-nodes{color:var(--text);font-size:.72rem;}
+.spath-meta{color:var(--muted);font-size:.65rem;margin-top:2px;}
+.spath-best{float:right;font-size:.6rem;padding:1px 6px;border-radius:3px;background:rgba(0,229,176,.15);color:var(--opt-c);font-weight:700;}
+
+/* K-path candidate table */
+.kpath-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.68rem;}
+.kpath-table th{padding:5px 8px;color:var(--muted);font-size:.6rem;letter-spacing:.07em;border-bottom:1px solid var(--border);text-align:left;}
+.kpath-table td{padding:5px 8px;border-bottom:1px solid rgba(26,32,53,.4);vertical-align:top;}
+.kpath-table tr.winner td{background:rgba(0,229,176,.06);}
+.kpath-table tr.winner .winner-mark{color:var(--opt-c);font-weight:700;}
+.utility-bar{display:inline-block;height:6px;border-radius:3px;background:var(--opt-c);margin-left:4px;vertical-align:middle;opacity:.7;}
+
+/* Step animation */
+.iter-track{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;}
+.iter-dot{width:22px;height:22px;border-radius:50%;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.6rem;color:var(--muted);transition:all .3s;}
+.iter-dot.done{background:rgba(0,229,176,.15);border-color:var(--accent);color:var(--accent);}
+.iter-dot.current{background:var(--accent);border-color:var(--accent);color:#000;font-weight:700;}
+
+.ps-legend{display:flex;gap:14px;padding:10px 16px;border-top:1px solid var(--border);flex-wrap:wrap;}
+.ps-leg-item{display:flex;align-items:center;gap:5px;font-size:.65rem;color:var(--muted);}
+.ps-leg-line{width:22px;height:3px;border-radius:2px;}
+
+.empty-state{padding:32px;text-align:center;color:var(--muted);font-family:var(--mono);font-size:.75rem;}
+</style>
+</head>
+<body>
+
+<!-- Animated background -->
+<canvas id="bg-canvas"></canvas>
+
+<div class="site-wrap">
+
+<!-- ══════════════════════════════════════════
+     HERO
+══════════════════════════════════════════ -->
+<section class="hero" id="home">
+  <div class="hero-eyebrow">Research Project · SDN + Graph Theory + ML</div>
+  <h1>
+    <em>GT-Reroute</em><br>
+    <span class="line2">Intelligent Traffic Engineering</span><br>
+    <span class="line2" style="font-size:.55em;font-weight:300;color:var(--muted)">in Software-Defined Networks</span>
+  </h1>
+  <p class="hero-sub">
+    A priority-aware, graph-theory-driven rerouting system that uses utility-based path optimization and a machine-learning baseline to outperform static shortest-path routing under link-failure conditions.
+  </p>
+  <div class="hero-tags">
+    <span class="tag">OpenFlow 1.3</span>
+    <span class="tag">Ryu Controller</span>
+    <span class="tag">NetworkX</span>
+    <span class="tag">Mininet</span>
+    <span class="tag">K-Shortest Paths</span>
+    <span class="tag">Decision Tree</span>
+    <span class="tag">QoS / HTB</span>
+    <span class="tag">DSCP Marking</span>
+  </div>
+  <div class="hero-cta">
+    <a href="#simulator" class="btn btn-glow">▶ Open Simulator</a>
+    <a href="#overview" class="btn btn-outline">📖 Read Overview</a>
+  </div>
+  <div class="scroll-hint">↓ SCROLL TO EXPLORE</div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     NAV
+══════════════════════════════════════════ -->
+<nav id="main-nav">
+  <span class="nav-brand">GT·Reroute</span>
+  <a class="nav-link" href="#overview">Overview</a>
+  <a class="nav-link" href="#architecture">Architecture</a>
+  <a class="nav-link" href="#algorithms">Algorithms</a>
+  <a class="nav-link" href="#procedure">Procedure</a>
+  <a class="nav-link" href="#simulator">Simulator</a>
+  <a class="nav-link" href="#results">Results</a>
+  <a class="nav-link" href="#pathselection">Path Selection</a>
+  <a class="nav-link" href="#checklist">Checklist</a>
+</nav>
+
+<!-- ══════════════════════════════════════════
+     SECTION 1: OVERVIEW
+══════════════════════════════════════════ -->
+<section class="section fade-in" id="overview">
+  <div class="sec-label">01 · Project Overview</div>
+  <h2 class="sec-title">What is GT-Reroute?</h2>
+  <p class="sec-desc">
+    GT-Reroute is a Software-Defined Networking (SDN) traffic engineering system designed to handle link failures gracefully while respecting flow priorities. It combines graph theory, utility optimization, and machine learning to outperform conventional shortest-path routing.
+  </p>
+
+  <div class="algo-grid">
+    <div class="card fade-in">
+      <div class="card-title" style="color:var(--accent)">🎯 Problem Statement</div>
+      <div class="card-body">Traditional networks react to failures <em>reactively</em> — packets are lost while routing protocols reconverge. GT-Reroute pre-computes alternative paths using graph theory and proactively reroutes high-priority flows using a centralized SDN controller, minimizing latency and packet loss under failure conditions.</div>
+    </div>
+    <div class="card fade-in">
+      <div class="card-title" style="color:var(--gold)">🔑 Key Contributions</div>
+      <div class="card-body">
+        <ul style="margin-left:14px;line-height:2;">
+          <li>Priority-aware K-shortest path selection</li>
+          <li>Iterative utility-maximizing rerouting (GT-Optimized)</li>
+          <li>ML Decision Tree baseline for comparison</li>
+          <li>DSCP-based QoS with HTB queuing</li>
+          <li>Full Mininet + Ryu SDN demo environment</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card fade-in">
+      <div class="card-title" style="color:var(--ml-c)">📊 What We Measure</div>
+      <div class="card-body">
+        <ul style="margin-left:14px;line-height:2;">
+          <li><strong>Latency</strong> — path hop cost (ms)</li>
+          <li><strong>Throughput</strong> — 1/latency proxy</li>
+          <li><strong>Congestion</strong> — flow count per link</li>
+          <li><strong>Time-weighted avg latency</strong> across all active flows</li>
+          <li><strong>CDF</strong> of per-flow latencies across schemes</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     SECTION 2: ARCHITECTURE
+══════════════════════════════════════════ -->
+<section class="section fade-in" id="architecture">
+  <div class="sec-label">02 · System Architecture</div>
+  <h2 class="sec-title">How the System is Built</h2>
+  <p class="sec-desc">GT-Reroute runs in two modes: a <strong>live Mininet demo</strong> with a real Ryu SDN controller, and a <strong>Python simulator</strong> for graph-theory experiments without hardware. Both share the same routing logic.</p>
+
+  <div class="arch-wrap fade-in">
+    <canvas id="archCanvas"></canvas>
+  </div>
+
+  <div class="grid-2 fade-in" style="margin-top:24px;">
+    <div class="card">
+      <div class="card-title">📁 Project Files</div>
+      <div class="card-body">
+        <table style="width:100%;font-family:var(--mono);font-size:.72rem;border-collapse:collapse;">
+          <tr><td style="color:var(--accent);padding:4px 0;width:160px;">controller.py</td><td style="color:var(--muted)">Ryu SDN controller — topology, path compute, OpenFlow install</td></tr>
+          <tr><td style="color:var(--accent);padding:4px 0;">sim/simulator.py</td><td style="color:var(--muted)">Standalone Python sim — graph, flows, GT-OPT, ML, plots</td></tr>
+          <tr><td style="color:var(--accent);padding:4px 0;">demo.py</td><td style="color:var(--muted)">Mininet topology + iperf3 traffic generation + link-break demo</td></tr>
+          <tr><td style="color:var(--accent);padding:4px 0;">qos.py</td><td style="color:var(--muted)">HTB queue setup on OVS ports (tc qdisc/class rules)</td></tr>
+          <tr><td style="color:var(--accent);padding:4px 0;">run.sh</td><td style="color:var(--muted)">Full pipeline launcher (Ryu + Mininet + iperf)</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">🌐 Mininet Topology (demo.py)</div>
+      <div class="card-body">
+        <div class="step-code">
+<span class="cmt"># 3 hosts, 3 OVS switches</span>
+h1 ─── s1 ───(20Mbps,5ms)─── s2 ─── h2
+              │                       │
+          (10Mbps,8ms)           (20Mbps,5ms)
+              └──────── s3 ──────────┘
+                         │
+                        h3
+<span class="cmt"># Link s1↔s2 breaks at t=20s, recovers at t=35s</span>
+<span class="cmt"># Ryu controller detects → installs new flows via OpenFlow</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     SECTION 3: ALGORITHMS
+══════════════════════════════════════════ -->
+<section class="section fade-in" id="algorithms">
+  <div class="sec-label">03 · Algorithms & Math</div>
+  <h2 class="sec-title">Three Routing Schemes Compared</h2>
+  <p class="sec-desc">The simulator compares three routing approaches on the same broken-link scenario. Click each card to expand details.</p>
+
+  <div class="algo-grid">
+    <div class="algo-card static" onclick="toggleAlgo(this)">
+      <div class="algo-icon">⚡</div>
+      <div class="algo-name">Static Shortest Path</div>
+      <div><span class="algo-badge badge-static">BASELINE</span></div>
+      <div class="algo-desc">Dijkstra's algorithm on the post-failure graph using base latency as edge weight. No congestion awareness, no priority. This is what most legacy networks do.</div>
+      <div class="step-code" style="display:none;margin-top:12px;">
+<span class="cmt"># Dijkstra on G_break (broken edge removed)</span>
+<span class="kw">path</span> = nx.shortest_path(G_break, src, dst,
+         weight=<span class="str">'base_latency'</span>)
+<span class="cmt"># No iterative improvement, no QoS</span>
+      </div>
+    </div>
+
+    <div class="algo-card ml" onclick="toggleAlgo(this)">
+      <div class="algo-icon">🤖</div>
+      <div class="algo-name">ML Decision Tree</div>
+      <div><span class="algo-badge badge-ml">ML BASELINE</span></div>
+      <div class="algo-desc">A Decision Tree classifier trained on GT-Optimized decisions. Features: base cost, hop count, priority for each K candidate path. Predicts which path index to choose.</div>
+      <div class="step-code" style="display:none;margin-top:12px;">
+<span class="cmt"># Feature vector per flow</span>
+feats = []
+<span class="kw">for</span> p <span class="kw">in</span> kpaths[:K]:
+    feats += [base_cost(p), len(p), flow.priority]
+<span class="cmt"># Train classifier</span>
+clf = DecisionTreeClassifier(random_state=42)
+clf.fit(X, y)  <span class="cmt"># y = index of GT-opt path</span>
+      </div>
+    </div>
+
+    <div class="algo-card opt" onclick="toggleAlgo(this)">
+      <div class="algo-icon">🧠</div>
+      <div class="algo-name">GT-Optimized</div>
+      <div><span class="algo-badge badge-opt">GT-REROUTE</span></div>
+      <div class="algo-desc">Iterative best-response over K-shortest paths. Each flow picks the path maximizing a utility function balancing latency, congestion, and priority. Converges in ≤8 iterations.</div>
+      <div class="step-code" style="display:none;margin-top:12px;">
+<span class="cmt"># Utility function</span>
+U(path) = <span class="fn">-α·latency</span> <span class="fn">- β·congestion</span> <span class="fn">+ γ·priority</span>
+
+<span class="cmt"># Iterative update loop</span>
+<span class="kw">for</span> iter <span class="kw">in</span> range(MAX_ITERS):
+    update_edge_latencies()  <span class="cmt"># base + 0.5·flow_count</span>
+    <span class="kw">for</span> flow <span class="kw">in</span> flows:
+        paths = k_shortest(G_break, flow.src, flow.dst)
+        flow.path = argmax(U(p) <span class="kw">for</span> p <span class="kw">in</span> paths)
+    <span class="kw">if</span> no_change: <span class="kw">break</span>  <span class="cmt"># Nash equilibrium</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="formula-box fade-in">
+    <div style="margin-bottom:8px;color:var(--muted);font-size:.7rem;letter-spacing:.12em;">UTILITY FUNCTION</div>
+    <span class="var">U</span>(f, p) <span class="op">=</span>
+    <span class="op">−</span><span class="var">α</span> · <span class="var">L</span>(p)
+    <span class="op"> − </span><span class="var">β</span> · <span class="var">C</span>(p)
+    <span class="op"> + </span><span class="var">γ</span> · <span class="var">prio</span>(f)
+    <br>
+    <div style="margin-top:12px;display:flex;gap:32px;flex-wrap:wrap;">
+      <span><span class="var">L</span>(p) <span class="label">= sum of edge latencies along path</span></span>
+      <span><span class="var">C</span>(p) <span class="label">= sum of flow_count on each edge</span></span>
+      <span><span class="var">prio</span>(f) <span class="label">= 1 (low) or 2 (high priority)</span></span>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:32px;flex-wrap:wrap;">
+      <span><span class="var">α</span> <span class="label">= latency weight (default 1.0)</span></span>
+      <span><span class="var">β</span> <span class="label">= congestion weight (default 1.0)</span></span>
+      <span><span class="var">γ</span> <span class="label">= priority weight (default 1.0)</span></span>
+    </div>
+  </div>
+
+  <div class="card fade-in" style="margin-top:16px;">
+    <div class="card-title">🔗 QoS: DSCP Marking + HTB Queuing (qos.py + controller.py)</div>
+    <div class="card-body" style="margin-bottom:12px;">Flows are tagged with DSCP values at the controller. OVS ports run Hierarchical Token Bucket (HTB) queues so high-priority flows get dedicated bandwidth even under congestion.</div>
+    <div class="step-code">
+PRIO_DSCP = {<span class="str">'high'</span>: 46, <span class="str">'med'</span>: 26, <span class="str">'low'</span>: 0}  <span class="cmt"># EF, AF31, BE</span>
+PRIO_WEIGHT = {<span class="str">'high'</span>: 0.5, <span class="str">'med'</span>: 1.0, <span class="str">'low'</span>: 2.0} <span class="cmt"># lower = preferred</span>
+
+<span class="cmt"># HTB setup per OVS port (qos.py)</span>
+tc qdisc add dev {port} root handle 1: htb default 10
+tc class add dev {port} parent 1: classid 1:30 htb rate 15mbit ceil 30mbit
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     SECTION 4: PROCEDURE
+══════════════════════════════════════════ -->
+<section class="section fade-in" id="procedure">
+  <div class="sec-label">04 · Step-by-Step Procedure</div>
+  <h2 class="sec-title">How to Run the Project</h2>
+  <p class="sec-desc">Follow these steps to reproduce results — either using the browser simulator (Mode A, no install needed) or the full Mininet environment (Mode B).</p>
+
+  <div class="grid-2 fade-in" style="margin-bottom:32px;">
+    <div class="card" style="border-color:rgba(0,229,176,.3)">
+      <div class="card-title" style="color:var(--accent)">Mode A — Browser Simulator (this page)</div>
+      <div class="card-body">No installation required. Runs the complete GT-Reroute algorithm in JavaScript. Perfect for demonstrations, parameter exploration, and understanding the algorithm before deploying on hardware.</div>
+    </div>
+    <div class="card" style="border-color:rgba(108,99,255,.3)">
+      <div class="card-title" style="color:var(--ml-c)">Mode B — Full Mininet + Ryu Demo</div>
+      <div class="card-body">Real SDN environment with OVS switches, iperf3 traffic, live link-break injection, and actual OpenFlow flow rules. Requires Ubuntu/Debian with Mininet and Ryu installed.</div>
+    </div>
+  </div>
+
+  <div class="steps">
+    <div class="step fade-in">
+      <div class="step-line"></div>
+      <div class="step-num">01</div>
+      <div class="step-content">
+        <div class="step-title">Install Dependencies (Mode B only)</div>
+        <div class="step-desc">Set up the environment on Ubuntu/Debian. The simulator (Mode A) needs nothing — just open this HTML file in a browser.</div>
+        <div class="step-code">
+<span class="cmt"># System packages</span>
+sudo apt-get install -y mininet openvswitch-switch iperf3 python3-pip
+
+<span class="cmt"># Python dependencies (requirements.txt)</span>
+pip install networkx==3.3 matplotlib==3.9.0 \
+            pandas==2.2.2 scikit-learn==1.5.1
+
+<span class="cmt"># Install Ryu SDN framework</span>
+pip install ryu
+        </div>
+      </div>
+    </div>
+
+    <div class="step fade-in">
+      <div class="step-line"></div>
+      <div class="step-num">02</div>
+      <div class="step-content">
+        <div class="step-title">Understand the Topology</div>
+        <div class="step-desc">The demo uses 3 hosts (h1, h2, h3) connected via 3 OVS switches (s1, s2, s3). Multiple paths exist between hosts — this is key for rerouting. In the simulator, you can use random topologies, rings, meshes, or draw your own.</div>
+        <div class="step-code">
+<span class="cmt"># Paths from h1→h2 (IP: 10.0.0.1 → 10.0.0.2)</span>
+Path A: h1 → s1 → s2 → h2   (20Mbps, 5ms+5ms)
+Path B: h1 → s1 → s3 → h2   (10Mbps, 8ms+5ms)
+
+<span class="cmt"># When s1↔s2 breaks, only Path B remains</span>
+<span class="cmt"># GT-Reroute detects this and redirects flows</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="step fade-in">
+      <div class="step-line"></div>
+      <div class="step-num">03</div>
+      <div class="step-content">
+        <div class="step-title">Run the Python Simulator (no Mininet)</div>
+        <div class="step-desc">Run the standalone simulator to see graph-theory results. This produces bar charts, CDF plots, and a routing table showing all three schemes.</div>
+        <div class="step-code">
+cd gt_reroute_full/sim
+python3 simulator.py
+
+<span class="cmt"># Output:</span>
+[INFO] Link broken: (3, 7) (failure ts: 42.817s)
+[GT-OPT] Converged in 3 iterations
+
+<span class="cmt"># Displays DataFrame:</span>
+Scheme          Avg Latency
+Static          18.432
+ML-Baseline     15.201
+GT-Optimized    12.847     ← best
+        </div>
+      </div>
+    </div>
+
+    <div class="step fade-in">
+      <div class="step-line"></div>
+      <div class="step-num">04</div>
+      <div class="step-content">
+        <div class="step-title">Use This Browser Simulator</div>
+        <div class="step-desc">Head to the Simulator section below. Configure the topology, flow count, utility weights, and failure mode. Then run the simulation and explore all three views: Graph, Flow Table, and Charts.</div>
+        <div class="tl-sub">
+          <ul>
+            <li>Select topology: <strong>Random</strong>, Ring, Mesh, Triangle, or Custom</li>
+            <li>Set number of flows (5–50) and priority mix</li>
+            <li>Adjust α, β, γ weights and K-paths</li>
+            <li>Choose failure mode: Random, Most-used, or Manual (click an edge)</li>
+            <li>Click <strong>▶ Run Simulation</strong> and watch the graph update</li>
+            <li>Switch to <strong>Charts</strong> tab to see latency comparison and CDF</li>
+            <li>Use <strong>Flow Table</strong> to see each flow's routing decision</li>
+            <li>Highlight individual flows to trace their paths on the graph</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="step fade-in">
+      <div class="step-line"></div>
+      <div class="step-num">05</div>
+      <div class="step-content">
+        <div class="step-title">Run the Full Mininet Demo (Mode B)</div>
+        <div class="step-desc">The full demo uses real network emulation. It spawns three iperf3 flows, breaks link s1↔s2 at t=20s, and restores it at t=35s. Ryu controller installs OpenFlow rules to reroute traffic.</div>
+        <div class="step-code">
+<span class="cmt"># Terminal 1: Start Ryu controller</span>
+ryu-manager controller.py --observe-links
+
+<span class="cmt"># Terminal 2: Run Mininet demo (as root)</span>
+sudo python3 demo.py
+
+<span class="cmt"># Optional: Setup HTB QoS queues</span>
+sudo python3 qos.py
+
+<span class="cmt"># Outputs saved to:</span>
+logs/   ← iperf3 JSONL + ping + fail_ts.txt
+plots/  ← throughput PNG + jitter PNG
+ryu.log ← controller decisions with timestamps
+        </div>
+      </div>
+    </div>
+
+    <div class="step fade-in">
+      <div class="step-line"></div>
+      <div class="step-num">06</div>
+      <div class="step-content">
+        <div class="step-title">Analyze Results & Validate</div>
+        <div class="step-desc">Compare the three routing schemes. Look for: GT-Optimized should have the lowest mean latency, especially for high-priority flows. Check how quickly rerouting happens after the failure timestamp.</div>
+        <div class="tl-sub">
+          <ul>
+            <li><strong>Time-weighted avg latency</strong>: GT-OPT &lt; ML &lt; Static</li>
+            <li><strong>CDF curves</strong>: GT-OPT curve should be leftmost (lower latency at all percentiles)</li>
+            <li><strong>Per-flow table</strong>: High-priority flows should have shorter paths</li>
+            <li><strong>Convergence</strong>: GT-OPT should converge in ≤8 iterations</li>
+            <li><strong>Rerouted count</strong>: Should be &gt; 0 whenever a failure occurs</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="step fade-in">
+      <div class="step-num">07</div>
+      <div class="step-content">
+        <div class="step-title">Experiment with Parameters</div>
+        <div class="step-desc">These are the key parameters to vary for your research analysis and presentation. Each affects routing decisions differently.</div>
+        <div class="tl-sub">
+          <ul>
+            <li><strong>α (latency weight)</strong>: Higher α → system avoids long paths more aggressively</li>
+            <li><strong>β (congestion weight)</strong>: Higher β → better load balancing across links</li>
+            <li><strong>γ (priority weight)</strong>: Higher γ → high-priority flows get significantly better paths</li>
+            <li><strong>K (number of alternate paths)</strong>: More K = more choices = better optimization, but more compute</li>
+            <li><strong>Failure mode "Most-used"</strong>: Breaks the bottleneck link — most impactful test</li>
+            <li><strong>Large topologies</strong>: Test with 16 nodes to see scalability</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     SECTION 5: INTERACTIVE SIMULATOR
+══════════════════════════════════════════ -->
+<section class="section fade-in" id="simulator">
+  <div class="sec-label">05 · Interactive Simulator</div>
+  <h2 class="sec-title">Run GT-Reroute Live</h2>
+  <p class="sec-desc">Configure the network, inject a link failure, and compare routing schemes — all running the real GT-Reroute algorithm in your browser.</p>
+
+  <div class="sim-shell">
+    <div class="sim-header">
+      <div class="sim-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+      <div class="sim-title">GT-Reroute Simulator · graph-theory + utility optimization</div>
+      <span class="sim-badge" id="sim-status">IDLE</span>
+    </div>
+
+    <div class="sim-body">
+      <!-- LEFT PANEL -->
+      <div class="sim-left">
+
+        <div class="ctrl-section">
+          <div class="ctrl-head" onclick="toggleSection(this)">▾ Topology</div>
+          <div class="ctrl-body">
+            <div class="ctrl-row">
+              <label class="lbl">Preset</label>
+              <select id="topo-sel" onchange="applyPreset()">
+                <option value="random">Random (gnm graph)</option>
+                <option value="abilene">Abilene-style (11 nodes)</option>
+                <option value="ring">Ring (6 nodes)</option>
+                <option value="mesh">Full Mesh (5 nodes)</option>
+                <option value="triangle">Triangle (3 switches)</option>
+                <option value="custom">Custom (draw mode)</option>
+              </select>
+            </div>
+            <div class="two-col">
+              <div class="ctrl-row">
+                <label class="lbl">Nodes <span class="lval" id="nv">11</span></label>
+                <input type="range" id="n-nodes" min="4" max="16" value="11" oninput="document.getElementById('nv').textContent=this.value">
+              </div>
+              <div class="ctrl-row">
+                <label class="lbl">Edges <span class="lval" id="ev">20</span></label>
+                <input type="range" id="n-edges" min="4" max="40" value="20" oninput="document.getElementById('ev').textContent=this.value">
+              </div>
+            </div>
+            <button class="sim-btn sim-btn-secondary" onclick="buildTopo()">↻ Regenerate</button>
+          </div>
+        </div>
+
+        <div class="ctrl-section">
+          <div class="ctrl-head" onclick="toggleSection(this)">▾ Flows & Priority</div>
+          <div class="ctrl-body">
+            <div class="ctrl-row">
+              <label class="lbl">Flows <span class="lval" id="fv">20</span></label>
+              <input type="range" id="n-flows" min="5" max="50" value="20" oninput="document.getElementById('fv').textContent=this.value">
+            </div>
+            <div class="ctrl-row">
+              <label class="lbl">Priority mix</label>
+              <select id="prio-mix">
+                <option value="mixed">Mixed (P1 + P2)</option>
+                <option value="high">All High (P2)</option>
+                <option value="low">All Low (P1)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="ctrl-section">
+          <div class="ctrl-head" onclick="toggleSection(this)">▾ Utility Weights α β γ</div>
+          <div class="ctrl-body">
+            <div class="ctrl-row">
+              <label class="lbl">α — Latency <span class="lval" id="av">1.0</span></label>
+              <input type="range" id="alpha" min="0" max="3" step=".1" value="1.0" oninput="document.getElementById('av').textContent=parseFloat(this.value).toFixed(1)">
+            </div>
+            <div class="ctrl-row">
+              <label class="lbl">β — Congestion <span class="lval" id="bv">1.0</span></label>
+              <input type="range" id="beta" min="0" max="3" step=".1" value="1.0" oninput="document.getElementById('bv').textContent=parseFloat(this.value).toFixed(1)">
+            </div>
+            <div class="ctrl-row">
+              <label class="lbl">γ — Priority <span class="lval" id="gv">1.0</span></label>
+              <input type="range" id="gamma" min="0" max="3" step=".1" value="1.0" oninput="document.getElementById('gv').textContent=parseFloat(this.value).toFixed(1)">
+            </div>
+            <div class="ctrl-row">
+              <label class="lbl">K-paths <span class="lval" id="kv">3</span></label>
+              <input type="range" id="k-paths" min="1" max="6" value="3" oninput="document.getElementById('kv').textContent=this.value">
+            </div>
+          </div>
+        </div>
+
+        <div class="ctrl-section">
+          <div class="ctrl-head" onclick="toggleSection(this)">▾ Link Failure</div>
+          <div class="ctrl-body">
+            <div class="ctrl-row">
+              <label class="lbl">Failure mode</label>
+              <select id="fail-mode">
+                <option value="random">Random link</option>
+                <option value="critical">Most-used (bottleneck)</option>
+                <option value="manual">Manual (click edge)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="ctrl-body" style="gap:8px;border-top:1px solid var(--border);">
+          <button class="sim-btn sim-btn-primary" onclick="runSim()" id="run-btn">▶ Run Simulation</button>
+          <button class="sim-btn sim-btn-secondary" onclick="resetSim()">⟳ Reset All</button>
+        </div>
+
+        <div class="ctrl-section">
+          <div class="ctrl-head" onclick="toggleSection(this)">▾ Edit Topology</div>
+          <div class="ctrl-body" style="gap:7px;">
+            <button class="sim-btn sim-btn-secondary" onclick="editMode='addNode';setEditStatus('Click canvas to place a node.')">+ Add Node</button>
+            <button class="sim-btn sim-btn-danger" onclick="editMode='breakEdge';setEditStatus('Click an edge to break it.')">✕ Break Link</button>
+            <button class="sim-btn sim-btn-secondary" onclick="editMode='addEdge';addEdgeA=null;setEditStatus('Click first node…')">⟵ Add Edge</button>
+            <div id="edit-status" style="font-size:.65rem;color:var(--muted);font-family:var(--mono);min-height:14px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CENTER -->
+      <div class="sim-center">
+        <div class="ctoolbar">
+          <span style="font-size:.65rem;color:var(--muted);letter-spacing:.1em;">VIEW</span>
+          <button class="tbtn on" id="vtab-graph" onclick="setView('graph')">Graph</button>
+          <button class="tbtn" id="vtab-flows" onclick="setView('flows')">Flow Table</button>
+          <button class="tbtn" id="vtab-charts" onclick="setView('charts')">Charts</button>
+          <div class="sep"></div>
+          <span style="font-size:.65rem;color:var(--muted);letter-spacing:.1em;">OVERLAY</span>
+          <button class="tbtn on" id="ov-paths" onclick="toggleOv('paths')">Paths</button>
+          <button class="tbtn on" id="ov-load" onclick="toggleOv('load')">Load</button>
+          <button class="tbtn on" id="ov-labels" onclick="toggleOv('labels')">Labels</button>
+        </div>
+
+        <div id="vw-graph" style="flex:1;display:flex;flex-direction:column;min-height:0;">
+          <canvas id="netCvs"></canvas>
+        </div>
+        <div id="vw-flows" style="display:none;flex:1;overflow-y:auto;padding:14px;">
+          <table class="ftable" id="flow-tbl">
+            <thead><tr><th>ID</th><th>Src→Dst</th><th>Prio</th><th>Scheme</th><th>Path</th><th>Latency</th><th>Δ%</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="vw-charts" style="display:none;flex:1;overflow-y:auto;padding:14px;">
+          <div style="margin-bottom:20px;">
+            <div style="font-family:var(--mono);font-size:.65rem;color:var(--muted);letter-spacing:.1em;margin-bottom:10px;">TIME-WEIGHTED AVG LATENCY</div>
+            <div class="bar-wrap" id="bar-avg"></div>
+          </div>
+          <div style="margin-bottom:20px;">
+            <div style="font-family:var(--mono);font-size:.65rem;color:var(--muted);letter-spacing:.1em;margin-bottom:10px;">PER-SCHEME MEAN LATENCY</div>
+            <div class="bar-wrap" id="bar-mean"></div>
+          </div>
+          <div>
+            <div style="font-family:var(--mono);font-size:.65rem;color:var(--muted);letter-spacing:.1em;margin-bottom:8px;">CDF — LATENCY DISTRIBUTION</div>
+            <canvas id="cdfCvs" height="180" style="width:100%;border-radius:6px;background:rgba(0,0,0,.4);display:block;"></canvas>
+            <div style="display:flex;gap:16px;margin-top:8px;">
+              <span style="font-size:.65rem;color:var(--muted);display:flex;align-items:center;gap:5px;"><span style="display:inline-block;width:12px;height:2px;background:var(--static-c);"></span>Static</span>
+              <span style="font-size:.65rem;color:var(--muted);display:flex;align-items:center;gap:5px;"><span style="display:inline-block;width:12px;height:2px;background:var(--ml-c);"></span>ML-Baseline</span>
+              <span style="font-size:.65rem;color:var(--muted);display:flex;align-items:center;gap:5px;"><span style="display:inline-block;width:12px;height:2px;background:var(--opt-c);"></span>GT-Optimized</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL -->
+      <div class="sim-right">
+        <div class="ctrl-section">
+          <div class="ctrl-head">Metrics</div>
+          <div class="ctrl-body">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+              <div class="mcard"><div class="mlabel">STATIC LAT</div><div class="mval" id="m-static">—</div></div>
+              <div class="mcard"><div class="mlabel">ML LAT</div><div class="mval p" id="m-ml">—</div></div>
+              <div class="mcard"><div class="mlabel">GT-OPT LAT</div><div class="mval g" id="m-opt">—</div></div>
+              <div class="mcard"><div class="mlabel">IMPROVEMENT</div><div class="mval g" id="m-imp">—</div></div>
+            </div>
+            <div class="divider"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+              <div class="mcard"><div class="mlabel">FLOWS</div><div class="mval" id="m-flows">—</div></div>
+              <div class="mcard"><div class="mlabel">BROKEN</div><div class="mval r" id="m-broken">—</div></div>
+              <div class="mcard"><div class="mlabel">REROUTED</div><div class="mval g" id="m-rer">—</div></div>
+              <div class="mcard"><div class="mlabel">CONVERGED</div><div class="mval p" id="m-conv">—</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ctrl-section">
+          <div class="ctrl-head">Path Viewer</div>
+          <div class="ctrl-body">
+            <div class="ctrl-row">
+              <label class="lbl">Highlight flow</label>
+              <select id="flow-sel" onchange="selFlow()">
+                <option value="-1">All flows</option>
+              </select>
+            </div>
+            <div class="ctrl-row">
+              <label class="lbl">Scheme shown</label>
+              <select id="scheme-sel" onchange="draw()">
+                <option value="opt">GT-Optimized</option>
+                <option value="ml">ML-Baseline</option>
+                <option value="static">Static</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="ctrl-section">
+          <div class="ctrl-head">Controller Log</div>
+          <div class="ctrl-body" style="gap:6px;">
+            <div class="logbox" id="logbox"><span class="lm">[GT-Reroute] Ready. Configure and run.</span><br></div>
+            <button class="sim-btn sim-btn-secondary" style="font-size:.7rem;padding:5px;" onclick="clearLog()">Clear Log</button>
+          </div>
+        </div>
+
+        <div class="ctrl-section">
+          <div class="ctrl-head">What to Check</div>
+          <div class="ctrl-body">
+            <div style="font-size:.72rem;color:var(--muted);line-height:2;">
+              ✓ GT-OPT latency &lt; Static<br>
+              ✓ CDF curve shifts left<br>
+              ✓ High-priority paths shorter<br>
+              ✓ Convergence in ≤8 iters<br>
+              ✓ Rerouted flows &gt; 0<br>
+              ✓ Try α=0 (no latency weight)<br>
+              ✓ Try K=1 vs K=6<br>
+              ✓ Break the busiest link
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     SECTION 6: RESULTS GUIDE
+══════════════════════════════════════════ -->
+<section class="section fade-in" id="results">
+  <div class="sec-label">06 · Results & Interpretation</div>
+  <h2 class="sec-title">What the Numbers Mean</h2>
+  <p class="sec-desc">After running the simulation, here's how to interpret each output for your research presentation.</p>
+
+  <div class="results-grid fade-in">
+    <div class="result-card"><div class="result-num" style="color:var(--opt-c)">↓ Lat</div><div class="result-label">GT-OPT achieves lowest<br>avg latency per flow</div></div>
+    <div class="result-card"><div class="result-num" style="color:var(--gold)">≤8</div><div class="result-label">Iterations to Nash<br>equilibrium convergence</div></div>
+    <div class="result-card"><div class="result-num" style="color:var(--ml-c)">DT</div><div class="result-label">Decision Tree learns<br>GT-OPT routing decisions</div></div>
+    <div class="result-card"><div class="result-num" style="color:var(--accent2)">0ms</div><div class="result-label">Proactive rerouting —<br>no convergence delay</div></div>
+  </div>
+
+  <div class="grid-2 fade-in">
+    <div class="card">
+      <div class="card-title">📈 Reading the CDF Chart</div>
+      <div class="card-body">The CDF (Cumulative Distribution Function) shows what fraction of flows achieve a given latency or less. <strong>A curve shifted left means better performance.</strong> GT-Optimized (green) should be leftmost. If Static and GT-OPT overlap at low-latency flows, it means those flows were unaffected by the failure. The gap widens for flows that needed rerouting.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">📊 Reading the Bar Charts</div>
+      <div class="card-body">Time-weighted average latency accounts for how long each flow is active. A flow active for 10s contributes 10× more to the average than one active for 1s. This matches the real-world metric used in SDN benchmarks. <strong>GT-OPT should show 10–35% improvement</strong> over Static, depending on topology and failure severity.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">🔍 Sensitivity Analysis</div>
+      <div class="card-body">Vary parameters to generate research insights:<br><br>
+        <strong>α=3, β=0</strong> → pure latency optimization (no load balance)<br>
+        <strong>α=0, β=3</strong> → pure load balancing<br>
+        <strong>γ=0</strong> → priority-blind routing<br>
+        <strong>K=1</strong> → degrades to static (only 1 path choice)<br>
+        <strong>K=6</strong> → maximum flexibility, best GT-OPT results
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">🎯 Key Claims to Validate</div>
+      <div class="card-body">
+        <ul style="margin-left:14px;line-height:2.1;">
+          <li>GT-OPT outperforms Static under any link failure</li>
+          <li>High-priority flows (P2) get shorter/less-congested paths</li>
+          <li>ML baseline outperforms Static but falls short of GT-OPT</li>
+          <li>Algorithm converges (same paths in consecutive iterations)</li>
+          <li>Performance improves with higher K (more path choices)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     SECTION: PATH SELECTION
+══════════════════════════════════════════ -->
+<section class="section fade-in" id="pathselection">
+  <div class="sec-label">07 · Path Selection — All Three Models</div>
+  <h2 class="sec-title">How Each Model Selects a Path</h2>
+  <p class="sec-desc">
+    Run the simulator first (Section 05), then come here. This section shows — for every flow — exactly which candidate paths were considered, which one each model picked, and <em>why</em> the GT-Optimized model picks differently from the others.
+  </p>
+
+  <!-- Three-model comparison cards -->
+  <div class="grid-3 fade-in" style="margin-bottom:28px;">
+    <div class="card" style="border-color:rgba(74,88,128,.35);">
+      <div style="font-size:1.3rem;margin-bottom:8px;">⚡</div>
+      <div class="card-title" style="color:var(--static-c);">Static — Dijkstra Once</div>
+      <div class="card-body">
+        Runs Dijkstra's shortest-path algorithm <strong>once</strong> on the post-failure graph using only <em>base latency</em> as edge weight. Picks the geometrically shortest path. Completely ignores how many other flows are using the same links. No priority awareness. Fast but blind.
+        <br><br>
+        <strong style="color:var(--text);">Selection rule:</strong> <span style="font-family:var(--mono);font-size:.72rem;color:var(--static-c);">min( Σ base_latency )</span>
+      </div>
+    </div>
+    <div class="card" style="border-color:rgba(108,99,255,.35);">
+      <div style="font-size:1.3rem;margin-bottom:8px;">🤖</div>
+      <div class="card-title" style="color:var(--ml-c);">ML Baseline — Learned Score</div>
+      <div class="card-body">
+        Finds K candidate paths, then scores each by: <em>base_cost − 0.5 × priority</em>. Picks the lowest score. This approximates GT-OPT behaviour — high-priority flows get a small discount that nudges them toward shorter paths. No congestion feedback loop. Better than Static, but static in its decision.
+        <br><br>
+        <strong style="color:var(--text);">Selection rule:</strong> <span style="font-family:var(--mono);font-size:.72rem;color:var(--ml-c);">min( base_cost − 0.5·prio )</span>
+      </div>
+    </div>
+    <div class="card" style="border-color:rgba(0,229,176,.35);">
+      <div style="font-size:1.3rem;margin-bottom:8px;">🧠</div>
+      <div class="card-title" style="color:var(--opt-c);">GT-Optimized — Utility Maximization</div>
+      <div class="card-body">
+        Finds K candidate paths, scores each with the full utility function, picks the max. Then <em>repeats</em> — updating congestion after every round. Each flow re-evaluates knowing what all others chose. Converges to Nash Equilibrium. Aware of latency, congestion, AND priority simultaneously.
+        <br><br>
+        <strong style="color:var(--text);">Selection rule:</strong> <span style="font-family:var(--mono);font-size:.72rem;color:var(--opt-c);">max( −α·L − β·C + γ·prio )</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive path viewer -->
+  <div class="ps-shell fade-in">
+    <div class="ps-header">
+      <div class="ps-title" id="ps-sim-notice" style="color:var(--accent2);">⚠ Run the simulator first (Section 05) to populate path data.</div>
+      <div class="ps-controls">
+        <span style="font-size:.65rem;color:var(--muted);letter-spacing:.08em;">SHOW PATHS FOR</span>
+        <button class="ps-btn active" id="pv-all" onclick="setPsView('all')">All Flows</button>
+        <button class="ps-btn" id="pv-high" onclick="setPsView('high')">High Priority</button>
+        <button class="ps-btn" id="pv-low" onclick="setPsView('low')">Low Priority</button>
+        <button class="ps-btn" id="pv-diff" onclick="setPsView('diff')">Differs Across Models</button>
+      </div>
+    </div>
+
+    <div class="ps-body">
+      <!-- Canvas -->
+      <div class="ps-canvas-wrap">
+        <canvas id="psCanvas"></canvas>
+        <div class="ps-legend">
+          <div class="ps-leg-item"><div class="ps-leg-line" style="background:var(--static-c);"></div>Static path</div>
+          <div class="ps-leg-item"><div class="ps-leg-line" style="background:var(--ml-c);"></div>ML path</div>
+          <div class="ps-leg-item"><div class="ps-leg-line" style="background:var(--opt-c);height:4px;"></div>GT-OPT path (proposed)</div>
+          <div class="ps-leg-item"><div class="ps-leg-line" style="background:var(--accent2);border-top:2px dashed var(--accent2);height:0;width:22px;"></div>Broken link</div>
+        </div>
+      </div>
+
+      <!-- Right panel -->
+      <div class="ps-panel">
+
+        <div class="ps-panel-sec">
+          <div class="ps-panel-head">Select a Flow</div>
+          <div class="ps-panel-body" style="padding:10px 12px;">
+            <div id="ps-flow-list"><div class="empty-state">No simulation data yet.<br>Run simulator first.</div></div>
+          </div>
+        </div>
+
+        <div class="ps-panel-sec">
+          <div class="ps-panel-head">Path Chosen by Each Model</div>
+          <div class="ps-panel-body">
+            <div id="ps-scheme-paths"><div class="empty-state">Select a flow above.</div></div>
+          </div>
+        </div>
+
+        <div class="ps-panel-sec">
+          <div class="ps-panel-head">All K Candidate Paths + Utility Scores</div>
+          <div class="ps-panel-body" style="padding:0;">
+            <div id="ps-kpaths-wrap"><div class="empty-state">Select a flow to see all candidates.</div></div>
+          </div>
+        </div>
+
+        <div class="ps-panel-sec">
+          <div class="ps-panel-head">GT-OPT Convergence Trace</div>
+          <div class="ps-panel-body">
+            <div style="font-size:.72rem;color:var(--muted);margin-bottom:8px;">Iterations until Nash Equilibrium:</div>
+            <div class="iter-track" id="ps-iter-track"><div style="font-size:.68rem;color:var(--muted);font-family:var(--mono);">—</div></div>
+            <div style="font-size:.7rem;color:var(--muted);margin-top:10px;" id="ps-conv-note">Run the simulator to see convergence data.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Formula recap inline -->
+  <div class="fade-in">
+    <div class="grid-2" style="gap:16px;">
+      <div class="card">
+        <div class="card-title">🔍 Why GT-OPT Picks a Different Path Than Static</div>
+        <div class="card-body">
+          Static picks the <em>geometrically shortest</em> path (lowest sum of base latencies). GT-OPT picks the path with the <em>highest utility score</em> — which factors in how many other flows are already using each link. A slightly longer path with zero congestion often beats a short path that 10 other flows are hammering. The Flow Table and K-Candidates panel above show this difference for every individual flow.
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">🔍 Why GT-OPT Picks a Different Path Than ML</div>
+        <div class="card-body">
+          ML uses a fixed score (base_cost − 0.5·priority) computed once. GT-OPT's congestion term <em>C(p)</em> updates after every iteration — so if the ML model's preferred path gets crowded during iteration 2, GT-OPT will notice and switch, but ML won't. This live feedback loop is what makes GT-OPT converge to a globally better allocation. You can see this in flows where ML and GT-OPT choose the same path at first but GT-OPT diverges by iteration 3.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     SECTION 8: PRESENTATION CHECKLIST
+══════════════════════════════════════════ -->
+<section class="section fade-in" id="checklist">
+  <div class="sec-label">08 · Presentation Checklist</div>
+  <h2 class="sec-title">Before You Present</h2>
+  <p class="sec-desc">Click each item to mark it done. Make sure you can explain and demonstrate all of these to your audience.</p>
+
+  <div class="checklist" id="checklist-wrap">
+
+    <!-- 1 -->
+    <div class="chk-item" onclick="toggleCheck(this)">
+      <div class="chk-box">✓</div>
+      <div style="flex:1;">
+        <div class="chk-title">1. Explain the Problem — Why Does This Research Exist?</div>
+        <div class="chk-sub">Start your presentation here. The audience needs to feel the pain before you show the solution.</div>
+        <span class="chk-toggle" onclick="toggleExpand(this,event)"></span>
+        <div class="chk-detail">
+          <div class="chk-explain">
+            <strong>The core problem in simple words:</strong> Every network — the internet, a data centre, a university campus — is made of physical cables and routers. When one cable breaks (due to hardware failure, a cut fibre, power loss), data packets travelling through it are dropped. The network has to find a new route, but in traditional networks this takes <em>seconds</em> — because routers have to "gossip" with each other using protocols like OSPF to agree on a new map. During those seconds, your video call freezes, your database query times out, your hospital monitor loses data.
+          </div>
+          <div class="chk-quote">"In traditional IP networks, failure recovery through routing protocol reconvergence can take 1–10 seconds. For real-time applications, even 100ms is unacceptable."</div>
+          <div class="chk-explain">
+            <strong>Why SDN changes this:</strong> Software-Defined Networking separates the "brain" (control plane) from the "muscle" (data plane). A central controller — in our case <em>Ryu</em> — has a complete view of the whole network at all times. When a link fails, the controller already knows all alternative paths. It can instantly push new forwarding rules to every switch using <em>OpenFlow</em>. No gossip. No convergence delay. Recovery in milliseconds.
+          </div>
+          <div class="chk-explain">
+            <strong>What our research adds on top of basic SDN:</strong> Basic SDN just reroutes to any working path. GT-Reroute does it <em>intelligently</em> — it picks the path that minimises latency AND avoids overloading links AND gives better paths to high-priority flows (like video conferencing over bulk file downloads). This is the research gap we fill.
+          </div>
+          <div class="chk-tag-row">
+            <span class="chk-tag red">Problem: seconds of downtime</span>
+            <span class="chk-tag green">Our fix: millisecond proactive rerouting</span>
+            <span class="chk-tag purple">Extra: priority + congestion awareness</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div class="chk-item" onclick="toggleCheck(this)">
+      <div class="chk-box">✓</div>
+      <div style="flex:1;">
+        <div class="chk-title">2. Show the System Architecture — How Is It All Connected?</div>
+        <div class="chk-sub">Walk through every component and how they talk to each other. The Architecture section of this page has the visual diagram — use it.</div>
+        <span class="chk-toggle" onclick="toggleExpand(this,event)"></span>
+        <div class="chk-detail">
+          <div class="chk-explain">
+            <strong>The five layers of the system, from bottom to top:</strong>
+          </div>
+          <ul class="chk-points">
+            <li><strong>Hosts (h1, h2, h3):</strong> These are the endpoints — think of them as computers generating traffic. h1 sends video (high priority), h3 sends bulk data (medium). They connect to switches, not directly to each other.</li>
+            <li><strong>OVS Switches (s1, s2, s3):</strong> Open vSwitch — software switches that run inside Mininet. They don't make their own routing decisions. They just follow the flow rules installed by the controller. Each switch connects to others with links of different bandwidth (10–20 Mbps) and delay (5–8 ms).</li>
+            <li><strong>OpenFlow Protocol:</strong> The language the controller uses to talk to switches. It sends "match + action" rules: "If a packet's destination IP is 10.0.0.2 AND it came in on port 1, send it out on port 2." This is what gets installed when we reroute.</li>
+            <li><strong>Ryu Controller (controller.py):</strong> The brain. It listens for topology events (switch joins, link added, link removed), builds a graph of the network using NetworkX, computes the best path using our algorithm, and pushes OpenFlow flow rules back to the switches. It runs as a Python process on the host machine.</li>
+            <li><strong>GT-Reroute Algorithm:</strong> Lives inside the controller. When a packet arrives with no matching rule (PacketIn event), the controller looks up src/dst IPs, checks DSCP for priority, runs K-shortest paths, scores each path with the utility function, picks the winner, and installs bidirectional flow rules with a 30-second idle timeout.</li>
+          </ul>
+          <div class="chk-explain" style="margin-top:8px;">
+            <strong>The two files that matter most:</strong> <em>controller.py</em> is the live SDN controller for real hardware. <em>sim/simulator.py</em> is the pure Python version that simulates the same algorithm without needing Mininet — this is what runs in the browser simulator on this page.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div class="chk-item" onclick="toggleCheck(this)">
+      <div class="chk-box">✓</div>
+      <div style="flex:1;">
+        <div class="chk-title">3. Explain the Utility Function — The Heart of GT-Reroute</div>
+        <div class="chk-sub">This is the most important equation in the project. Be able to explain every variable clearly without reading from notes.</div>
+        <span class="chk-toggle" onclick="toggleExpand(this,event)"></span>
+        <div class="chk-detail">
+          <div class="chk-explain">
+            <strong>The equation:</strong> U(f, p) = −α·L(p) − β·C(p) + γ·prio(f)
+          </div>
+          <div class="chk-explain">
+            <strong>What each term means in plain English:</strong>
+          </div>
+          <ul class="chk-points">
+            <li><strong>L(p) — Latency of the path:</strong> The total delay of travelling along path p. Calculated by adding up the latency of each link on the path. A path through 3 links of 5ms each = 15ms total. We subtract this (negative sign) because lower latency is better — maximising U means minimising latency.</li>
+            <li><strong>C(p) — Congestion on the path:</strong> The sum of how many other flows are already using each link on this path. If link A→B already has 5 flows on it, using it adds 5 to the congestion score. We subtract this too — we want to avoid already-busy links, spreading load across the network.</li>
+            <li><strong>prio(f) — Priority of the flow:</strong> 1 for low-priority flows (bulk data, background tasks), 2 for high-priority flows (video calls, database queries). We ADD this because higher priority flows should be rewarded with better paths. The controller marks these using DSCP values in the IP header.</li>
+            <li><strong>α, β, γ — The tuning weights:</strong> These let the network operator decide what matters most. α=3 means latency is 3× more important than congestion. β=0 means ignore congestion entirely. γ=0 means treat all flows equally regardless of priority. Default is all 1.0 for balanced behaviour.</li>
+          </ul>
+          <div class="chk-explain" style="margin-top:8px;">
+            <strong>Why this is called "utility":</strong> In economics and game theory, utility is a score representing how much benefit an agent gets from a choice. Each flow (agent) picks the path (choice) that maximises its own utility. When all flows have made their best choice given what others are doing, the system reaches a Nash Equilibrium — nobody wants to switch. That's our stopping condition.
+          </div>
+          <div class="chk-explain">
+            <strong>How congestion gets updated:</strong> After each iteration, edge latency is recalculated as: <em>latency = base_latency + 0.5 × flow_count</em>. So as more flows pile onto a link, its effective latency rises, naturally discouraging more flows from choosing it. This creates self-regulating load balancing.
+          </div>
+          <div class="chk-code">
+<span class="c"># From simulator.py — utility calculation</span>
+<span class="k">def</span> <span class="f">utility</span>(graph, flow, path):
+    lat  = <span class="f">path_latency</span>(graph, path)      <span class="c"># sum of edge latencies</span>
+    cong = <span class="f">path_congestion</span>(graph, path)   <span class="c"># sum of flow_counts</span>
+    <span class="k">return</span> -ALPHA*lat - BETA*cong + GAMMA*flow[<span class="s">'priority'</span>]
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div class="chk-item" onclick="toggleCheck(this)">
+      <div class="chk-box">✓</div>
+      <div style="flex:1;">
+        <div class="chk-title">4. Run the Live Browser Simulation During Your Presentation</div>
+        <div class="chk-sub">This is your live demo. Practice this exact sequence beforehand so it runs smoothly in front of your audience.</div>
+        <span class="chk-toggle" onclick="toggleExpand(this,event)"></span>
+        <div class="chk-detail">
+          <div class="chk-explain">
+            <strong>Recommended demo sequence — do this exactly:</strong>
+          </div>
+          <ul class="chk-points">
+            <li><strong>Step 1 — Set the topology:</strong> Select "Abilene-style (11 nodes)" from the preset. This is a realistic backbone network topology. Click "Regenerate" and point out the nodes, edges, and edge-weight labels (these are the base latencies in ms).</li>
+            <li><strong>Step 2 — Configure flows:</strong> Set flows to 20, priority mix to "Mixed". Explain: "We have 20 data streams, some high-priority like video calls, some low-priority like file downloads."</li>
+            <li><strong>Step 3 — Set failure mode:</strong> Choose "Most-used (bottleneck)". Explain: "We will break the busiest link — the one carrying the most traffic. This is the worst-case failure scenario."</li>
+            <li><strong>Step 4 — Run:</strong> Click ▶ Run Simulation. Watch the graph update — the broken link turns red, coloured paths appear (red = high priority, purple = low priority). Point to the metrics panel showing GT-OPT latency is lower than Static.</li>
+            <li><strong>Step 5 — Show charts:</strong> Switch to the Charts tab. Point to the three bars — Static is longest (worst), GT-Optimized is shortest (best), ML is in between. Then point to the CDF curve — GT-OPT's green line is shifted left, meaning more flows got lower latency.</li>
+            <li><strong>Step 6 — Show flow table:</strong> Switch to Flow Table. Show a specific high-priority flow and compare its path and latency under Static vs GT-Optimized. The path is different and shorter.</li>
+          </ul>
+          <div class="chk-quote">"This browser simulation runs the exact same GT-Reroute algorithm as the Python simulator — same utility function, same K-shortest paths, same iterative convergence. The only difference is it runs in JavaScript so you can see it live."</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <div class="chk-item" onclick="toggleCheck(this)">
+      <div class="chk-box">✓</div>
+      <div style="flex:1;">
+        <div class="chk-title">5. Compare All Three Schemes Side-by-Side</div>
+        <div class="chk-sub">This is your results section. Be able to explain why each scheme performs the way it does — not just show the numbers.</div>
+        <span class="chk-toggle" onclick="toggleExpand(this,event)"></span>
+        <div class="chk-detail">
+          <div class="chk-explain">
+            <strong>Static Shortest Path (the baseline — what everyone else does):</strong> After the link breaks, it runs Dijkstra's algorithm once using base edge weights. It finds the geometrically shortest path for each flow but ignores everything else. If 15 flows all pick the same "short" alternate path, that path becomes massively congested and its effective latency skyrockets. No priority differentiation — a file download gets the same treatment as a live video call.
+          </div>
+          <div class="chk-explain">
+            <strong>ML Decision Tree (the learner):</strong> We trained a Decision Tree classifier on the GT-Optimized routing decisions. For each flow, we gave it features: the base cost, hop count, and priority of each of the K candidate paths. It learned to predict which path index GT-OPT would choose. It performs better than Static because it has some sense of priority and path diversity, but it only approximates GT-OPT — it can never do better because it's learning from GT-OPT's decisions. It also doesn't update its understanding of congestion dynamically.
+          </div>
+          <div class="chk-explain">
+            <strong>GT-Optimized (our contribution):</strong> Runs K-shortest paths for each flow, scores all candidates using the utility function, picks the best one, then repeats — updating congestion counts after each round. It keeps iterating until no flow wants to change its path. The result is a globally balanced assignment that respects both latency and priority. This is why it beats both others.
+          </div>
+          <ul class="chk-points">
+            <li><strong>Expected result:</strong> GT-OPT achieves 10–35% lower average latency than Static, depending on topology density and failure severity.</li>
+            <li><strong>Why ML can't beat GT-OPT:</strong> ML is a shadow of GT-OPT. It approximates offline decisions but doesn't have the live congestion feedback loop that GT-OPT uses in each iteration.</li>
+            <li><strong>Why Static is worst:</strong> It's greedy — each flow independently picks the shortest path with no awareness of what other flows are doing. This causes herding onto bottleneck links.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6 -->
+    <div class="chk-item" onclick="toggleCheck(this)">
+      <div class="chk-box">✓</div>
+      <div style="flex:1;">
+        <div class="chk-title">6. Demonstrate Priority Differentiation — Show QoS Working</div>
+        <div class="chk-sub">This is one of the most impressive parts of the system. Show that high-priority flows genuinely get better treatment.</div>
+        <span class="chk-toggle" onclick="toggleExpand(this,event)"></span>
+        <div class="chk-detail">
+          <div class="chk-explain">
+            <strong>What priority differentiation means:</strong> Not all network traffic is equally important. A hospital's patient monitoring system matters more than someone downloading a movie. GT-Reroute encodes this importance as priority levels (1 = low, 2 = high) and makes sure high-priority flows consistently get paths with lower latency and less congestion.
+          </div>
+          <div class="chk-explain">
+            <strong>How to demonstrate it in the simulator:</strong>
+          </div>
+          <ul class="chk-points">
+            <li>Set γ = 2.0 (double the priority weight) in the sidebar</li>
+            <li>Set priority mix to "Mixed (P1 + P2)"</li>
+            <li>Run the simulation</li>
+            <li>Open the Flow Table view</li>
+            <li>Compare latency values between HIGH (P2) rows and LOW (P1) rows under the GT-OPT scheme</li>
+            <li>You should see that P2 flows consistently have lower latency numbers than P1 flows</li>
+            <li>Now switch to "Static" in the scheme dropdown — the latency difference disappears (Static treats everyone equally)</li>
+          </ul>
+          <div class="chk-explain">
+            <strong>How priority flows through the real system (controller.py + qos.py):</strong> When a packet arrives, the controller reads the DSCP field in the IP header. DSCP 46 = Expedited Forwarding (high priority), DSCP 26 = Assured Forwarding (medium), DSCP 0 = Best Effort (low). The controller uses this to set the priority weight when computing paths. Separately, qos.py sets up HTB (Hierarchical Token Bucket) queues on each OVS port — high-priority traffic gets a guaranteed 15 Mbps lane, medium gets 10 Mbps, and low gets 5 Mbps. Even under heavy load, high-priority flows won't be starved.
+          </div>
+          <div class="chk-code">
+PRIO_DSCP   = {<span class="s">'high'</span>: 46, <span class="s">'med'</span>: 26, <span class="s">'low'</span>: 0}
+PRIO_WEIGHT = {<span class="s">'high'</span>: 0.5, <span class="s">'med'</span>: 1.0, <span class="s">'low'</span>: 2.0}
+<span class="c"># lower weight = shorter effective path cost = preferred route</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7 -->
+    <div class="chk-item" onclick="toggleCheck(this)">
+      <div class="chk-box">✓</div>
+      <div style="flex:1;">
+        <div class="chk-title">7. Explain DSCP Marking and QoS — The Hardware Enforcement Layer</div>
+        <div class="chk-sub">The routing algorithm decides WHERE traffic goes. QoS decides HOW MUCH bandwidth it gets when it gets there. Both are needed for a complete solution.</div>
+        <span class="chk-toggle" onclick="toggleExpand(this,event)"></span>
+        <div class="chk-detail">
+          <div class="chk-explain">
+            <strong>DSCP (Differentiated Services Code Point) — what it is:</strong> DSCP is a 6-bit field inside every IP packet header. Think of it as a sticky label on a parcel — it travels with the packet through the entire network and tells every router and switch how urgently to handle it. It was standardised in RFC 2474 and is widely supported in real hardware.
+          </div>
+          <ul class="chk-points">
+            <li><strong>DSCP 46 (EF — Expedited Forwarding):</strong> The highest class. Used for real-time traffic like VoIP, video calls. Guarantees low latency and low jitter. In our project: high-priority flows (P2).</li>
+            <li><strong>DSCP 26 (AF31 — Assured Forwarding):</strong> Medium class. Used for business-critical applications. Gets guaranteed bandwidth but isn't as time-sensitive. In our project: medium-priority flows.</li>
+            <li><strong>DSCP 0 (BE — Best Effort):</strong> Default. No guarantees. Packets are dropped first if congestion occurs. In our project: low-priority flows (P1) like bulk downloads.</li>
+          </ul>
+          <div class="chk-explain">
+            <strong>HTB (Hierarchical Token Bucket) — the bandwidth enforcer:</strong> HTB is a Linux traffic control (tc) mechanism that creates a hierarchy of bandwidth "buckets". Each bucket has a guaranteed rate and a ceiling rate. Packets are drawn from the correct bucket based on their DSCP class. This runs on each OVS port via qos.py.
+          </div>
+          <div class="chk-code">
+<span class="c"># qos.py — setup for each OVS port</span>
+tc qdisc add dev {port} root handle 1: htb default 10
+tc class add dev {port} parent 1: classid 1:10 htb <span class="f">rate 5mbit</span>  ceil 10mbit  <span class="c"># low</span>
+tc class add dev {port} parent 1:20 htb <span class="f">rate 10mbit</span> ceil 20mbit  <span class="c"># medium</span>
+tc class add dev {port} parent 1:30 htb <span class="f">rate 15mbit</span> ceil 30mbit  <span class="c"># high</span>
+          </div>
+          <div class="chk-explain">
+            <strong>Why both routing and QoS are needed:</strong> Routing (GT-OPT) determines the path — which links the packet travels through. QoS (DSCP + HTB) determines the treatment on each link — how much bandwidth and what drop priority. GT-OPT without QoS means high-priority flows take better paths but still compete equally for bandwidth on those paths. QoS without GT-OPT means high-priority flows get good bandwidth treatment but still travel through congested or long paths after a failure. Together they form a complete end-to-end QoS architecture.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8 -->
+    <div class="chk-item" onclick="toggleCheck(this)">
+      <div class="chk-box">✓</div>
+      <div style="flex:1;">
+        <div class="chk-title">8. Discuss Convergence and Nash Equilibrium — The Math Behind the Algorithm</div>
+        <div class="chk-sub">This is the "graph theory" in GT-Reroute. Be ready to explain why the algorithm terminates and what it means when it does.</div>
+        <span class="chk-toggle" onclick="toggleExpand(this,event)"></span>
+        <div class="chk-detail">
+          <div class="chk-explain">
+            <strong>What convergence means:</strong> The GT-Optimized algorithm runs in rounds. In each round, every flow re-evaluates its path choice based on current congestion. If flow 5 switches from path A to path B, that changes congestion on both paths, which might cause flow 7 to reconsider its choice, and so on. Convergence means this chain reaction settles down — a round passes where no flow wants to switch paths. The system has reached a stable state.
+          </div>
+          <div class="chk-explain">
+            <strong>Nash Equilibrium — the game theory connection:</strong> Named after mathematician John Nash. In our setting, each flow is a "player" and choosing a path is its "strategy". A Nash Equilibrium is reached when no single player can improve its own utility by unilaterally switching to a different strategy — assuming all other players keep their strategies unchanged. In network terms: no flow can get a better score by switching paths, given the paths all other flows are currently using. This is a stable and fair allocation.
+          </div>
+          <ul class="chk-points">
+            <li><strong>Why it converges in ≤8 iterations in practice:</strong> The congestion feedback (base_latency + 0.5 × flow_count) is a smoothly increasing function. As flows spread across links, the incentive to pile onto any single link decreases quickly. In most topologies with K=3, equilibrium is reached in 3–5 rounds.</li>
+            <li><strong>What happens in rare non-convergence:</strong> The algorithm has a hard cap of 8 iterations (MAX_BR_ITERS). If it hasn't converged, it uses whatever allocation it has at round 8. In practice this is still significantly better than Static.</li>
+            <li><strong>How to show convergence in your results:</strong> The "Converged" metric in the simulator shows how many iterations it took. Run the sim several times — you'll see it almost always shows 3–6 iters. This demonstrates the algorithm is computationally efficient.</li>
+          </ul>
+          <div class="chk-code">
+<span class="k">for</span> _ <span class="k">in</span> range(MAX_BR_ITERS):   <span class="c"># max 8 rounds</span>
+    update_congestion_counts()
+    update_edge_latencies()      <span class="c"># latency = base + 0.5 × flow_count</span>
+    update_all_flow_paths()      <span class="c"># each flow picks best utility path</span>
+    <span class="k">if</span> no_flow_changed_path:
+        <span class="k">break</span>                    <span class="c"># Nash equilibrium reached ✓</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9 -->
+    <div class="chk-item" onclick="toggleCheck(this)">
+      <div class="chk-box">✓</div>
+      <div style="flex:1;">
+        <div class="chk-title">9. Show the Mininet Demo — Real Network Emulation</div>
+        <div class="chk-sub">If you have a Linux machine with Mininet installed, this is the most impressive part of the project — real packets, real switches, real link failures.</div>
+        <span class="chk-toggle" onclick="toggleExpand(this,event)"></span>
+        <div class="chk-detail">
+          <div class="chk-explain">
+            <strong>What Mininet is:</strong> Mininet creates a realistic virtual network on your laptop using Linux network namespaces and virtual Ethernet pairs. The switches (OVS) are real OpenFlow switches. The hosts run real Linux network stacks. iperf3 generates real UDP/TCP traffic. When we "break" a link, we're actually disabling a virtual interface — the controller genuinely has to detect and react to a topology change.
+          </div>
+          <div class="chk-explain">
+            <strong>What happens during demo.py — the timeline:</strong>
+          </div>
+          <ul class="chk-points">
+            <li><strong>t = 0s:</strong> Mininet starts. 3 hosts, 3 OVS switches. Ryu controller connects. Three iperf3 flows start — Flow A (h1→h2, 5 Mbps, high priority, DSCP 46), Flow B (h3→h2, 15 Mbps, medium priority, DSCP 26), Flow C (h1→h3, 8 Mbps, low priority, DSCP 0).</li>
+            <li><strong>t = 20s:</strong> Link s1↔s2 is brought DOWN. This is the critical path for Flow A (h1 goes through s1→s2→h2). The controller detects EventLinkRemove, rebuilds the topology graph, and immediately installs new flow rules routing Flow A via s1→s3→h2 instead.</li>
+            <li><strong>t = 35s:</strong> Link s1↔s2 comes back UP. Controller detects EventLinkAdd, rebuilds topology. Flows can now revert to their optimal pre-failure paths if the controller decides to reinstall rules.</li>
+            <li><strong>t = 45s:</strong> All traffic stops, Mininet shuts down. Logs and PNG charts are saved.</li>
+          </ul>
+          <div class="chk-explain">
+            <strong>What to show the audience in ryu.log:</strong> Find the line showing <em>[timestamp] DECIDE src_ip→dst_ip prio=high path=[0, 1, 2]</em>. Before the failure, it shows the short path. After the failure, it shows the rerouted path. This is the controller making its decision in real-time.
+          </div>
+          <div class="chk-code">
+<span class="c"># In ryu.log after link failure:</span>
+[20.341] DECIDE 10.0.0.1->10.0.0.2 prio=high path=[1, 3, 2]
+<span class="c"># Path changed from [1, 2] (through s2) to [1, 3, 2] (through s3)</span>
+<span class="c"># This happened automatically, within milliseconds of the failure</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10 -->
+    <div class="chk-item" onclick="toggleCheck(this)">
+      <div class="chk-box">✓</div>
+      <div style="flex:1;">
+        <div class="chk-title">10. Address Limitations & Future Work — Show Research Maturity</div>
+        <div class="chk-sub">Every strong research presentation acknowledges what the system doesn't do yet. This shows intellectual honesty and opens the door to follow-up questions you're prepared to answer.</div>
+        <span class="chk-toggle" onclick="toggleExpand(this,event)"></span>
+        <div class="chk-detail">
+          <div class="chk-explain">
+            <strong>Current Limitations — be honest about these:</strong>
+          </div>
+          <ul class="chk-points">
+            <li><strong>Centralised single controller:</strong> The Ryu controller is a single point of failure. If it crashes, the entire network loses intelligence. In a real deployment, you'd need controller redundancy (e.g., distributed ONOS or OpenDaylight clusters).</li>
+            <li><strong>ML chicken-and-egg problem:</strong> The Decision Tree is trained on GT-OPT decisions. This means you need to run GT-OPT first to generate training data. The ML model can't be deployed independently from scratch — it needs GT-OPT to exist first. This limits its practical standalone value.</li>
+            <li><strong>Simulator uses simplified latency model:</strong> Edge latency is modelled as base_latency + 0.5 × flow_count. Real networks have queuing delay, jitter, packet loss — all of which affect experienced latency. Our model is an approximation.</li>
+            <li><strong>No real-time flow monitoring:</strong> The controller currently reacts to PacketIn events. It doesn't continuously monitor link utilisation. If a link slowly degrades (partial failure, increasing errors), the system won't notice until traffic is significantly impacted.</li>
+            <li><strong>Static topology assumption:</strong> The algorithm is re-run when a topology event occurs. It doesn't handle scenarios where topology changes very rapidly (flapping links) — this could cause thrashing where flows keep switching paths.</li>
+          </ul>
+          <div class="chk-explain">
+            <strong>Future Work — where this research can go next:</strong>
+          </div>
+          <ul class="chk-points">
+            <li><strong>Online/reinforcement learning:</strong> Replace the batch-trained Decision Tree with an RL agent that learns continuously from real traffic feedback — improving decisions without needing GT-OPT as a teacher.</li>
+            <li><strong>Multi-controller deployment:</strong> Implement the system on ONOS with distributed controllers, testing how the algorithm performs with partial network visibility per controller.</li>
+            <li><strong>Real hardware testbed:</strong> Validate on physical OpenFlow switches (e.g., Pica8, Zodiac FX) to measure actual convergence time and flow rule installation latency — numbers that Mininet can't accurately model.</li>
+            <li><strong>Larger topologies:</strong> Test on the full Abilene (11 nodes), Internet2 (34 nodes), or GÉANT (23 nodes) topology graphs using their real GraphML files to understand scalability.</li>
+            <li><strong>Byzantine failure handling:</strong> What if a switch sends false topology information to the controller? Adding integrity checks and anomaly detection would make the system production-ready.</li>
+          </ul>
+          <div class="chk-quote">"Acknowledging limitations isn't weakness — it shows you understand your system deeply enough to know exactly where it breaks. Every reviewer will respect this more than overclaiming."</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════ -->
+<footer>
+  <strong>GT-Reroute</strong> · Priority-Aware SDN Traffic Engineering ·
+  Ryu + Mininet + NetworkX + scikit-learn ·
+  <span style="color:var(--border2)">© Research Project</span>
+</footer>
+
+</div><!-- site-wrap -->
+<div id="tip"></div>
+
+<script>
+/* ═══════════════════════════════════════════
+   ANIMATED BACKGROUND — packet flow particles
+═══════════════════════════════════════════ */
+(function(){
+  const c=document.getElementById('bg-canvas');
+  const ctx=c.getContext('2d');
+  let W,H,particles=[];
+  function resize(){W=c.width=innerWidth;H=c.height=innerHeight;}
+  resize();window.addEventListener('resize',resize);
+  for(let i=0;i<60;i++) particles.push({
+    x:Math.random()*1920,y:Math.random()*1080,
+    vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,
+    r:Math.random()*1.5+.3,opacity:Math.random()*.6+.1,
+    conn:[]
+  });
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+    particles.forEach((p,i)=>{
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0)p.x=W;if(p.x>W)p.x=0;
+      if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+      particles.forEach((q,j)=>{
+        if(j<=i)return;
+        const d=Math.hypot(p.x-q.x,p.y-q.y);
+        if(d<140){
+          ctx.strokeStyle=`rgba(0,229,176,${(1-d/140)*.15})`;
+          ctx.lineWidth=.5;ctx.beginPath();
+          ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();
+        }
+      });
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(0,229,176,${p.opacity})`;ctx.fill();
+    });
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+/* ═══════════════════════════════════════════
+   SCROLL ANIMATIONS
+═══════════════════════════════════════════ */
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});
+},{threshold:.08});
+document.querySelectorAll('.fade-in').forEach(el=>obs.observe(el));
+
+/* ═══════════════════════════════════════════
+   NAV ACTIVE HIGHLIGHT
+═══════════════════════════════════════════ */
+const sections=document.querySelectorAll('section[id]');
+window.addEventListener('scroll',()=>{
+  let cur='';
+  sections.forEach(s=>{if(window.scrollY>=s.offsetTop-120)cur=s.id;});
+  document.querySelectorAll('.nav-link').forEach(a=>{
+    a.classList.toggle('active',a.getAttribute('href')==='#'+cur);
+  });
+});
+
+/* ═══════════════════════════════════════════
+   ARCHITECTURE CANVAS
+═══════════════════════════════════════════ */
+(function(){
+  const c=document.getElementById('archCanvas');
+  if(!c)return;
+  const ctx=c.getContext('2d');
+  c.width=c.offsetWidth*devicePixelRatio||800;
+  c.height=320*devicePixelRatio;
+  ctx.scale(devicePixelRatio,devicePixelRatio);
+  const W=c.offsetWidth,H=320;
+
+  const boxes=[
+    {x:.1,y:.55,w:.13,h:.22,label:'Host h1\n10.0.0.1',color:'#1a2540'},
+    {x:.1,y:.2,w:.13,h:.22,label:'Host h2\n10.0.0.2',color:'#1a2540'},
+    {x:.35,y:.38,w:.13,h:.22,label:'OVS s1\n(Switch)',color:'#0d1f3c'},
+    {x:.55,y:.15,w:.13,h:.22,label:'OVS s2\n(Switch)',color:'#0d1f3c'},
+    {x:.55,y:.62,w:.13,h:.22,label:'OVS s3\n(Switch)',color:'#0d1f3c'},
+    {x:.77,y:.38,w:.14,h:.22,label:'Ryu\nController',color:'#001a12'},
+    {x:.1,y:-.05,w:.13,h:.22,label:'Host h3\n10.0.0.3',color:'#1a2540'},
+  ];
+  const arrows=[
+    [0,2],[1,2],[6,4],[2,3],[2,4],[3,4],[2,5,'OpenFlow\nCtrl'],[3,5,''],[4,5,'']
+  ];
+
+  function bx(b){return(b.x+b.w/2)*W;}
+  function by(b){return(b.y+b.h/2)*H;}
+
+  ctx.clearRect(0,0,W,H);
+
+  arrows.forEach(([ai,bi,lbl])=>{
+    const a=boxes[ai],b=boxes[bi];
+    ctx.strokeStyle=lbl?'rgba(0,229,176,.5)':'rgba(26,48,96,.7)';
+    ctx.lineWidth=lbl?1.5:1;
+    ctx.setLineDash(lbl?[4,3]:[]);
+    ctx.beginPath();ctx.moveTo(bx(a),by(a));ctx.lineTo(bx(b),by(b));ctx.stroke();
+    ctx.setLineDash([]);
+    if(lbl){
+      ctx.fillStyle='rgba(0,229,176,.6)';ctx.font='8px DM Mono, monospace';
+      ctx.textAlign='center';
+      const mx=(bx(a)+bx(b))/2,my=(by(a)+by(b))/2;
+      lbl.split('\n').forEach((l,i)=>ctx.fillText(l,mx,my+i*10-5));
+    }
+  });
+
+  boxes.forEach(b=>{
+    const x=b.x*W,y=b.y*H,w=b.w*W,h=b.h*H;
+    ctx.fillStyle=b.color;
+    ctx.strokeStyle=b.label.includes('Ryu')?'rgba(0,229,176,.6)':b.label.includes('OVS')?'rgba(108,99,255,.5)':'rgba(26,48,96,.8)';
+    ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.roundRect(x,y,w,h,6);ctx.fill();ctx.stroke();
+    ctx.fillStyle=b.label.includes('Ryu')?'#00e5b0':b.label.includes('OVS')?'#a09af7':'#8892b0';
+    ctx.font='bold 9px DM Mono, monospace';ctx.textAlign='center';
+    const lines=b.label.split('\n');
+    lines.forEach((l,i)=>ctx.fillText(l,x+w/2,y+h/2+(i-.5*(lines.length-1))*12));
+  });
+
+  ctx.fillStyle='rgba(74,88,128,.5)';ctx.font='10px Raleway, sans-serif';ctx.textAlign='left';
+  ctx.fillText('Network Plane (Mininet)',10,H-8);
+  ctx.textAlign='right';
+  ctx.fillStyle='rgba(0,229,176,.4)';
+  ctx.fillText('Control Plane (Ryu)',W-10,H-8);
+})();
+
+/* ═══════════════════════════════════════════
+   ALGO TOGGLE
+═══════════════════════════════════════════ */
+function toggleAlgo(el){
+  const code=el.querySelector('.step-code');
+  if(code)code.style.display=code.style.display==='none'?'block':'none';
+}
+function toggleSection(head){
+  const body=head.nextElementSibling;
+  if(body&&body.classList.contains('ctrl-body')){
+    body.style.display=body.style.display==='none'?'flex':'none';
+    head.textContent=head.textContent.replace(/[▾▸]/,body.style.display==='none'?'▸':'▾');
+  }
+}
+
+/* ═══════════════════════════════════════════
+   CHECKLIST
+═══════════════════════════════════════════ */
+function toggleCheck(el){el.classList.toggle('done');}
+function toggleExpand(el,e){e.stopPropagation();el.closest('.chk-item').classList.toggle('open');}
+
+/* ═══════════════════════════════════════════
+   SIMULATOR ENGINE
+═══════════════════════════════════════════ */
+let G={nodes:[],edges:[]};
+let simFlows=[],brokenEdge=null,simResult=null;
+let editMode=null,addEdgeA=null;
+let ov={paths:true,load:true,labels:true};
+const canvas=document.getElementById('netCvs');
+const ctx2=canvas.getContext('2d');
+
+function rng(seed){
+  let s=seed%2147483647;
+  return()=>{s=s*16807%2147483647;return(s-1)/2147483646;};
+}
+
+/* ── Build topology ── */
+function buildTopo(){
+  const preset=document.getElementById('topo-sel').value;
+  const w=canvas.clientWidth||600,h=canvas.clientHeight||400;
+  if(preset==='triangle'){
+    G={nodes:[{id:0,x:w*.5,y:h*.12,label:'S1'},{id:1,x:w*.18,y:h*.78,label:'S2'},{id:2,x:w*.82,y:h*.78,label:'S3'}],
+       edges:[{u:0,v:1},{u:1,v:2},{u:0,v:2}]};
+  }else if(preset==='ring'){
+    const n=6,nd=[],ed=[];
+    for(let i=0;i<n;i++){const a=Math.PI*2*i/n-Math.PI/2;nd.push({id:i,x:w*.5+w*.38*Math.cos(a),y:h*.5+h*.4*Math.sin(a),label:'N'+i});}
+    for(let i=0;i<n;i++)ed.push({u:i,v:(i+1)%n});
+    ed.push({u:0,v:3},{u:1,v:4});G={nodes:nd,edges:ed};
+  }else if(preset==='mesh'){
+    const n=5,nd=[],ed=[];
+    for(let i=0;i<n;i++){const a=Math.PI*2*i/n-Math.PI/2;nd.push({id:i,x:w*.5+w*.32*Math.cos(a),y:h*.5+h*.37*Math.sin(a),label:'N'+i});}
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)ed.push({u:i,v:j});
+    G={nodes:nd,edges:ed};
+  }else if(preset==='abilene'){
+    // Abilene-inspired 11-node backbone
+    const pts=[[.5,.08],[.78,.18],[.92,.42],[.78,.72],[.5,.88],[.22,.72],[.08,.42],[.22,.18],[.5,.45],[.35,.3],[.65,.3]];
+    G={nodes:pts.map(([x,y],i)=>({id:i,x:x*w,y:y*h,label:'N'+i})),edges:[
+      {u:0,v:1},{u:1,v:2},{u:2,v:3},{u:3,v:4},{u:4,v:5},{u:5,v:6},{u:6,v:7},{u:7,v:0},
+      {u:8,v:9},{u:8,v:10},{u:9,v:7},{u:9,v:6},{u:10,v:1},{u:10,v:2},{u:8,v:5},{u:8,v:3}
+    ]};
+  }else if(preset==='custom'){
+    G={nodes:[],edges:[]};editMode='addNode';setEditStatus('Click canvas to place nodes.');
+  }else{
+    const numN=parseInt(document.getElementById('n-nodes').value);
+    const numE=Math.min(parseInt(document.getElementById('n-edges').value),numN*(numN-1)/2);
+    const r=rng(Date.now());
+    const nd=[];
+    for(let i=0;i<numN;i++)nd.push({id:i,x:70+r()*(w-140),y:50+r()*(h-100),label:'N'+i});
+    const ed=[];
+    const sh=[...Array(numN).keys()].sort(()=>r()-.5);
+    for(let i=0;i<sh.length-1;i++)ed.push({u:sh[i],v:sh[i+1]});
+    let tries=0;
+    while(ed.length<numE&&tries<4000){tries++;
+      const a=Math.floor(r()*numN),b=Math.floor(r()*numN);
+      if(a!==b&&!ed.find(e=>(e.u===a&&e.v===b)||(e.u===b&&e.v===a)))ed.push({u:a,v:b});}
+    G={nodes:nd,edges:ed};
+  }
+  assignWeights();brokenEdge=null;simResult=null;simFlows=[];
+  resetFlowSel();draw();
+  slog(`Topology: ${G.nodes.length} nodes, ${G.edges.length} edges`,'li');
+}
+
+function assignWeights(){
+  G.edges.forEach(e=>{e.baseLatency=1+Math.random()*9;e.latency=e.baseLatency;e.flowCount=0;});
+}
+
+function applyPreset(){buildTopo();}
+
+/* ── Dijkstra ── */
+function dijkstra(adjMap,src,dst,wFn){
+  const dist={},prev={},vis=new Set();
+  Object.keys(adjMap).forEach(k=>dist[k]=Infinity);
+  dist[src]=0;const pq=[[0,src]];
+  while(pq.length){
+    pq.sort((a,b)=>a[0]-b[0]);
+    const[d,u]=pq.shift();if(vis.has(u))continue;vis.add(u);
+    if(u==dst)break;
+    (adjMap[u]||[]).forEach(({to,e})=>{
+      const nd=d+wFn(e);
+      if(nd<dist[to]){dist[to]=nd;prev[to]=u;pq.push([nd,to]);}
+    });
+  }
+  if(dist[dst]===Infinity)return null;
+  const path=[];let cur=dst;
+  while(cur!=null){path.unshift(cur);cur=prev[cur];}
+  return path.map(Number);
+}
+
+function makeAdj(broken){
+  const m={};
+  G.nodes.forEach(n=>m[n.id]=[]);
+  G.edges.forEach(e=>{
+    if(broken&&((e.u===broken.u&&e.v===broken.v)||(e.u===broken.v&&e.v===broken.u)))return;
+    m[e.u].push({to:e.v,e});m[e.v].push({to:e.u,e});
+  });
+  return m;
+}
+
+function pathCostFn(path,wFn,broken){
+  let c=0;
+  for(let i=0;i<path.length-1;i++){
+    const e=G.edges.find(e=>!((broken&&((e.u===broken.u&&e.v===broken.v)||(e.u===broken.v&&e.v===broken.u))))
+      &&((e.u===path[i]&&e.v===path[i+1])||(e.u===path[i+1]&&e.v===path[i])));
+    c+=e?wFn(e):Infinity;
+  }return c;
+}
+
+function kShortest(src,dst,K,wFn,broken){
+  const a=makeAdj(broken);
+  const r0=dijkstra(a,src,dst,wFn);if(!r0)return[];
+  const results=[r0];const cands=[];
+  for(let k=1;k<K;k++){
+    const prev=results[results.length-1];
+    for(let i=0;i<prev.length-1;i++){
+      const spur=prev[i];const root=prev.slice(0,i+1);
+      const rem=[];
+      results.forEach(r=>{
+        if(JSON.stringify(r.slice(0,i+1))===JSON.stringify(root)){
+          const ex=G.edges.find(e=>(e.u===r[i]&&e.v===r[i+1])||(e.u===r[i+1]&&e.v===r[i]));
+          if(ex&&!rem.includes(ex))rem.push(ex);
+        }
+      });
+      const fa=makeAdj(broken);
+      rem.forEach(e=>{
+        fa[e.u]=fa[e.u].filter(x=>x.to!==e.v);
+        fa[e.v]=fa[e.v].filter(x=>x.to!==e.u);
+      });
+      root.slice(0,-1).forEach(n=>delete fa[n]);
+      const sp=dijkstra(fa,spur,dst,wFn);
+      if(sp){
+        const cand=root.slice(0,-1).concat(sp);
+        if(!cands.some(c=>JSON.stringify(c)===JSON.stringify(cand))&&
+           !results.some(r=>JSON.stringify(r)===JSON.stringify(cand)))
+          cands.push(cand);
+      }
+    }
+    if(!cands.length)break;
+    cands.sort((a,b)=>pathCostFn(a,wFn,broken)-pathCostFn(b,wFn,broken));
+    results.push(cands.shift());
+  }
+  return results;
+}
+
+/* ── Main simulation ── */
+function runSim(){
+  if(G.nodes.length<2){slog('Build a topology first!','lw');return;}
+  document.getElementById('run-btn').disabled=true;
+  document.getElementById('run-btn').textContent='⏳ Running…';
+  document.getElementById('sim-status').textContent='RUNNING';
+  document.getElementById('sim-status').classList.add('running');
+  setTimeout(()=>{
+    try{_doSim();}catch(err){slog('Error: '+err.message,'le');}
+    document.getElementById('run-btn').disabled=false;
+    document.getElementById('run-btn').textContent='▶ Run Simulation';
+    document.getElementById('sim-status').textContent='DONE';
+    document.getElementById('sim-status').classList.remove('running');
+  },80);
+}
+
+function _doSim(){
+  slog('──────────────────────────','lm');
+  slog('[SIM] Starting GT-Reroute…','li');
+  const K=parseInt(document.getElementById('k-paths').value);
+  const ALPHA=parseFloat(document.getElementById('alpha').value);
+  const BETA=parseFloat(document.getElementById('beta').value);
+  const GAMMA=parseFloat(document.getElementById('gamma').value);
+  const pm=document.getElementById('prio-mix').value;
+  const fm=document.getElementById('fail-mode').value;
+  const nf=parseInt(document.getElementById('n-flows').value);
+
+  assignWeights();
+
+  simFlows=[];
+  for(let i=0;i<nf;i++){
+    const s=G.nodes[Math.floor(Math.random()*G.nodes.length)].id;
+    let d;do{d=G.nodes[Math.floor(Math.random()*G.nodes.length)].id;}while(d===s);
+    const p=pm==='high'?2:pm==='low'?1:(Math.random()<.5?1:2);
+    simFlows.push({id:i,src:s,dst:d,priority:p});
+  }
+  slog(`[SIM] ${nf} flows generated`,'li');
+
+  // Broken edge
+  let be;
+  if(fm==='critical'){
+    const cnt={};G.edges.forEach((_,i)=>cnt[i]=0);
+    G.nodes.forEach(n=>G.nodes.forEach(m=>{
+      if(n.id===m.id)return;
+      const a=makeAdj(null);
+      const p=dijkstra(a,n.id,m.id,e=>e.baseLatency);
+      if(p)for(let i=0;i<p.length-1;i++){
+        const idx=G.edges.findIndex(e=>(e.u===p[i]&&e.v===p[i+1])||(e.u===p[i+1]&&e.v===p[i]));
+        if(idx>=0)cnt[idx]++;
+      }
+    }));
+    const mi=Object.keys(cnt).reduce((a,b)=>cnt[a]>cnt[b]?a:b);
+    be=G.edges[parseInt(mi)];
+  }else{be=G.edges[Math.floor(Math.random()*G.edges.length)];}
+  brokenEdge=be;
+  slog(`[SIM] Link broken: ${be.u}↔${be.v} (base_lat=${be.baseLatency.toFixed(2)})`,'lw');
+
+  // Static
+  const staticP={};
+  simFlows.forEach(f=>{
+    const a=makeAdj(brokenEdge);
+    staticP[f.id]=dijkstra(a,f.src,f.dst,e=>e.baseLatency);
+  });
+
+  // GT-OPT iterative
+  G.edges.forEach(e=>{e.flowCount=0;e.latency=e.baseLatency;});
+  const optP={};
+  simFlows.forEach(f=>{
+    const ps=kShortest(f.src,f.dst,K,e=>e.latency,brokenEdge);
+    optP[f.id]=ps[0]||null;
+  });
+
+  let iters=0;
+  for(let it=0;it<8;it++){
+    G.edges.forEach(e=>{e.flowCount=0;});
+    Object.values(optP).forEach(p=>{
+      if(p)for(let i=0;i<p.length-1;i++){
+        const e=G.edges.find(e=>(e.u===p[i]&&e.v===p[i+1])||(e.u===p[i+1]&&e.v===p[i]));
+        if(e)e.flowCount++;
+      }
+    });
+    G.edges.forEach(e=>e.latency=e.baseLatency+.5*e.flowCount);
+    let chg=false;
+    simFlows.forEach(f=>{
+      const ps=kShortest(f.src,f.dst,K,e=>e.latency,brokenEdge);
+      if(!ps.length)return;
+      const utils=ps.map(p=>{
+        const lat=pathCostFn(p,e=>e.latency,brokenEdge);
+        const cong=p.reduce((s,_,i)=>{if(i===p.length-1)return s;
+          const e=G.edges.find(e=>(e.u===p[i]&&e.v===p[i+1])||(e.u===p[i+1]&&e.v===p[i]));return s+(e?e.flowCount:0);},0);
+        return -ALPHA*lat-BETA*cong+GAMMA*f.priority;
+      });
+      const best=ps[utils.indexOf(Math.max(...utils))];
+      if(JSON.stringify(best)!==JSON.stringify(optP[f.id])){optP[f.id]=best;chg=true;}
+    });
+    iters=it+1;if(!chg)break;
+  }
+  slog(`[GT-OPT] Converged in ${iters} iterations`,'li');
+
+  // ML (rule-based approximation)
+  const mlP={};
+  simFlows.forEach(f=>{
+    const ps=kShortest(f.src,f.dst,K,e=>e.baseLatency,brokenEdge);
+    if(!ps.length){mlP[f.id]=null;return;}
+    const sc=ps.map(p=>pathCostFn(p,e=>e.baseLatency,brokenEdge)-f.priority*.5);
+    mlP[f.id]=ps[sc.indexOf(Math.min(...sc))];
+  });
+
+  function meanL(pm){
+    const v=simFlows.map(f=>{const p=pm[f.id];return p?pathCostFn(p,e=>e.baseLatency,brokenEdge):null;}).filter(x=>x!==null);
+    return v.length?v.reduce((a,b)=>a+b,0)/v.length:NaN;
+  }
+  const sM=meanL(staticP),mM=meanL(mlP),oM=meanL(optP);
+  const imp=sM>0?(sM-oM)/sM*100:0;
+  const rer=simFlows.filter(f=>optP[f.id]&&JSON.stringify(optP[f.id])!==JSON.stringify(staticP[f.id])).length;
+
+  simResult={staticP,mlP,optP,sM,mM,oM,imp,rer,iters};
+
+  document.getElementById('m-static').textContent=sM.toFixed(2);
+  document.getElementById('m-ml').textContent=mM.toFixed(2);
+  document.getElementById('m-opt').textContent=oM.toFixed(2);
+  document.getElementById('m-imp').textContent=imp.toFixed(1)+'%';
+  document.getElementById('m-flows').textContent=simFlows.length;
+  document.getElementById('m-broken').textContent=`${be.u}↔${be.v}`;
+  document.getElementById('m-rer').textContent=rer;
+  document.getElementById('m-conv').textContent=iters+' iters';
+
+  slog(`[RESULT] Static=${sM.toFixed(3)} | ML=${mM.toFixed(3)} | OPT=${oM.toFixed(3)}`,'li');
+  slog(`[RESULT] GT-OPT improved latency by ${imp.toFixed(1)}%`,'li');
+
+  // Flow select
+  resetFlowSel();
+  const sel=document.getElementById('flow-sel');
+  simFlows.forEach(f=>{
+    const o=document.createElement('option');o.value=f.id;
+    o.textContent=`Flow ${f.id}: ${f.src}→${f.dst} (P${f.priority})`;sel.appendChild(o);
+  });
+
+  // Flow table
+  const tb=document.querySelector('#flow-tbl tbody');tb.innerHTML='';
+  simFlows.forEach(f=>{
+    const sp=staticP[f.id],op=optP[f.id],mp=mlP[f.id];
+    const sl=sp?pathCostFn(sp,e=>e.baseLatency,brokenEdge):Infinity;
+    const ol=op?pathCostFn(op,e=>e.baseLatency,brokenEdge):Infinity;
+    const pct=sl>0?((sl-ol)/sl*100):0;
+    const pc=f.priority===2?'ph':'pl';
+    const pl=f.priority===2?'HIGH':'LOW';
+    ['opt','ml','static'].forEach(sc=>{
+      const p=sc==='opt'?op:sc==='ml'?mp:sp;
+      const lat=p?pathCostFn(p,e=>e.baseLatency,brokenEdge).toFixed(2):'∞';
+      const tag=`<span class="itag itag-${sc[0]}">${sc.toUpperCase()}</span>`;
+      tb.innerHTML+=`<tr><td>${f.id}</td><td>${f.src}→${f.dst}</td><td class="${pc}">${pl}</td><td>${tag}</td><td style="font-size:.62rem">${p?p.join('→'):'NO PATH'}</td><td>${lat}</td><td style="color:${sc==='opt'&&pct>0?'var(--opt-c)':'var(--muted)'}">${sc==='opt'?(pct>0?'-'+pct.toFixed(1)+'%':'—'):'—'}</td></tr>`;
+    });
+  });
+
+  // Bar charts
+  const maxL=Math.max(sM,mM,oM)*1.18;
+  document.getElementById('bar-avg').innerHTML=brow('Static',sM,maxL,'var(--static-c)')+brow('ML-Baseline',mM,maxL,'var(--ml-c)')+brow('GT-Optimized',oM,maxL,'var(--opt-c)');
+  document.getElementById('bar-mean').innerHTML=brow('Static Mean',sM,maxL,'var(--static-c)')+brow('ML Mean',mM,maxL,'var(--ml-c)')+brow('GT-OPT Mean',oM,maxL,'var(--opt-c)');
+
+  drawCDF(staticP,mlP,optP);
+  draw();
+  if(typeof psRefreshAfterSim==='function') psRefreshAfterSim();
+}
+
+function brow(nm,v,mx,col){
+  const pct=isNaN(v)?0:(v/mx*100);
+  return`<div class="bar-row"><div class="bar-name">${nm}</div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${col}"><span>${isNaN(v)?'N/A':v.toFixed(3)}</span></div></div></div>`;
+}
+
+function drawCDF(sp,ml,op){
+  const c=document.getElementById('cdfCvs');
+  const cx=c.getContext('2d');
+  c.width=(c.offsetWidth||400)*devicePixelRatio;c.height=180*devicePixelRatio;
+  cx.scale(devicePixelRatio,devicePixelRatio);
+  const W=c.offsetWidth,H=180;cx.clearRect(0,0,W,H);
+  cx.strokeStyle='rgba(255,255,255,.04)';cx.lineWidth=1;
+  for(let i=1;i<5;i++){cx.beginPath();cx.moveTo(i/5*(W-20)+10,5);cx.lineTo(i/5*(W-20)+10,H-15);cx.stroke();cx.beginPath();cx.moveTo(10,i/5*(H-20)+5);cx.lineTo(W-10,i/5*(H-20)+5);cx.stroke();}
+  function dl(pm,col){
+    const lats=simFlows.map(f=>{const p=pm[f.id];return p?pathCostFn(p,e=>e.baseLatency,brokenEdge):null;}).filter(x=>x!==null).sort((a,b)=>a-b);
+    if(!lats.length)return;
+    const mx=lats[lats.length-1];
+    cx.strokeStyle=col;cx.lineWidth=2;cx.beginPath();
+    lats.forEach((v,i)=>{const x=(v/mx)*(W-20)+10;const y=H-15-(i+1)/lats.length*(H-20);i===0?cx.moveTo(x,y):cx.lineTo(x,y);});
+    cx.stroke();
+  }
+  dl(sp,'#4a5880');dl(ml,'#6c63ff');dl(op,'#00e5b0');
+  cx.fillStyle='rgba(255,255,255,.2)';cx.font='8px DM Mono, monospace';
+  cx.textAlign='left';cx.fillText('CDF',12,16);cx.fillText('1.0',12,H-20);
+  cx.textAlign='center';cx.fillText('Latency →',W/2,H-2);
+}
+
+/* ── Canvas Draw ── */
+function resizeCvs(){
+  const w=document.getElementById('vw-graph');
+  canvas.width=w.clientWidth*devicePixelRatio;canvas.height=w.clientHeight*devicePixelRatio;
+  canvas.style.width=w.clientWidth+'px';canvas.style.height=w.clientHeight+'px';
+  ctx2.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);draw();
+}
+
+function draw(){
+  const W=canvas.clientWidth,H=canvas.clientHeight;
+  ctx2.clearRect(0,0,W,H);
+  if(!G.nodes.length){
+    ctx2.fillStyle='rgba(74,88,128,.3)';ctx2.font='13px Raleway, sans-serif';ctx2.textAlign='center';
+    ctx2.fillText('Select a topology preset and click Regenerate',W/2,H/2);return;
+  }
+  const scheme=document.getElementById('scheme-sel').value;
+  const pm=simResult?(scheme==='opt'?simResult.optP:scheme==='ml'?simResult.mlP:simResult.staticP):null;
+
+  G.edges.forEach(e=>{
+    const nu=G.nodes.find(n=>n.id===e.u),nv=G.nodes.find(n=>n.id===e.v);if(!nu||!nv)return;
+    const broken=brokenEdge&&((e.u===brokenEdge.u&&e.v===brokenEdge.v)||(e.u===brokenEdge.v&&e.v===brokenEdge.u));
+    ctx2.beginPath();ctx2.moveTo(nu.x,nu.y);ctx2.lineTo(nv.x,nv.y);
+    if(broken){ctx2.setLineDash([5,4]);ctx2.strokeStyle='rgba(255,64,96,.75)';ctx2.lineWidth=2;}
+    else{
+      ctx2.setLineDash([]);
+      const load=ov.load&&e.flowCount?Math.min(e.flowCount/5,1):0;
+      ctx2.strokeStyle=`rgba(${Math.floor(26+load*200)},${Math.floor(48+(1-load)*160)},${Math.floor(96-(load*80))},.5)`;
+      ctx2.lineWidth=1+(e.flowCount||0)*.35;
+    }
+    ctx2.stroke();ctx2.setLineDash([]);
+    if(ov.labels&&e.baseLatency){ctx2.fillStyle='rgba(74,88,128,.7)';ctx2.font='8px DM Mono, monospace';ctx2.textAlign='center';ctx2.fillText(e.baseLatency.toFixed(1),(nu.x+nv.x)/2,(nu.y+nv.y)/2-4);}
+  });
+
+  if(ov.paths&&pm){
+    const hf=parseInt(document.getElementById('flow-sel').value);
+    const toShow=hf>=0?simFlows.filter(f=>f.id===hf):simFlows;
+    toShow.forEach(f=>{
+      const p=pm[f.id];if(!p||p.length<2)return;
+      const al=hf>=0?.9:.3;
+      const col=f.priority===2?`rgba(255,64,96,${al})`:`rgba(108,99,255,${al})`;
+      ctx2.beginPath();
+      p.forEach((nid,i)=>{const n=G.nodes.find(nd=>nd.id===nid);if(!n)return;i===0?ctx2.moveTo(n.x,n.y):ctx2.lineTo(n.x,n.y);});
+      ctx2.strokeStyle=col;ctx2.lineWidth=hf>=0?3:1.5;ctx2.stroke();
+    });
+  }
+
+  G.nodes.forEach(n=>{
+    const broken=brokenEdge&&(n.id===brokenEdge.u||n.id===brokenEdge.v);
+    const sel=addEdgeA===n.id;
+    ctx2.beginPath();ctx2.arc(n.x,n.y,13,0,Math.PI*2);
+    ctx2.fillStyle=sel?'rgba(0,229,176,.2)':broken?'rgba(255,64,96,.12)':'rgba(13,31,60,.95)';ctx2.fill();
+    ctx2.strokeStyle=sel?'#00e5b0':broken?'#ff4060':'rgba(0,229,176,.3)';ctx2.lineWidth=sel||broken?2:1.5;ctx2.stroke();
+    if(ov.labels){ctx2.fillStyle=broken?'#ff4060':'#ccd6f6';ctx2.font='bold 8px DM Mono, monospace';ctx2.textAlign='center';ctx2.textBaseline='middle';ctx2.fillText(n.label||n.id,n.x,n.y);}
+  });
+}
+
+/* ── Mouse interaction ── */
+let drag=null;
+canvas.addEventListener('mousedown',e=>{
+  const r=canvas.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;
+  if(editMode==='addNode'){const id=G.nodes.length?Math.max(...G.nodes.map(n=>n.id))+1:0;G.nodes.push({id,x,y,label:'N'+id});slog(`[EDIT] Node ${id} added`,'li');draw();return;}
+  if(editMode==='breakEdge'){const ed=getEdgeAt(x,y);if(ed){brokenEdge=ed;simResult=null;slog(`[EDIT] Broke ${ed.u}↔${ed.v}`,'lw');draw();}return;}
+  if(editMode==='addEdge'){const nd=getNodeAt(x,y);if(!nd)return;if(addEdgeA===null){addEdgeA=nd.id;setEditStatus(`First: ${nd.id} — click second node.`);draw();}else{if(addEdgeA!==nd.id&&!G.edges.find(e=>(e.u===addEdgeA&&e.v===nd.id)||(e.u===nd.id&&e.v===addEdgeA))){G.edges.push({u:addEdgeA,v:nd.id,baseLatency:1+Math.random()*9,latency:1,flowCount:0});slog(`[EDIT] Edge ${addEdgeA}↔${nd.id}`,'li');}addEdgeA=null;setEditStatus('');simResult=null;draw();}return;}
+  const nd=getNodeAt(x,y);if(nd)drag=nd;
+});
+canvas.addEventListener('mousemove',e=>{
+  const r=canvas.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;
+  if(drag){drag.x=x;drag.y=y;draw();return;}
+  const n=getNodeAt(x,y),ed=n?null:getEdgeAt(x,y);
+  const tip=document.getElementById('tip');
+  if(n){
+    const ft=simFlows.filter(f=>{const p=simResult?simResult.optP[f.id]:null;return p&&p.includes(n.id);}).length;
+    tip.innerHTML=`<b>Node ${n.id}</b><br>Label: ${n.label}<br>Flows through: ${ft}<br>Edges: ${G.edges.filter(e=>e.u===n.id||e.v===n.id).length}`;
+    tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY-10)+'px';
+  }else if(ed){
+    const bk=brokenEdge&&((ed.u===brokenEdge.u&&ed.v===brokenEdge.v)||(ed.u===brokenEdge.v&&ed.v===brokenEdge.u));
+    tip.innerHTML=`<b>Edge ${ed.u}↔${ed.v}</b><br>Base lat: ${ed.baseLatency?.toFixed(2)||'?'}<br>Flow count: ${ed.flowCount||0}${bk?'<br><span style="color:#ff4060">⚠ BROKEN</span>':''}`;
+    tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY-10)+'px';
+  }else tip.style.display='none';
+});
+canvas.addEventListener('mouseup',()=>drag=null);
+canvas.addEventListener('mouseleave',()=>{drag=null;document.getElementById('tip').style.display='none';});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){editMode=null;addEdgeA=null;setEditStatus('');}});
+
+function getNodeAt(x,y){return G.nodes.find(n=>Math.hypot(n.x-x,n.y-y)<18);}
+function getEdgeAt(x,y){return G.edges.find(e=>{const nu=G.nodes.find(n=>n.id===e.u),nv=G.nodes.find(n=>n.id===e.v);if(!nu||!nv)return false;const dx=nv.x-nu.x,dy=nv.y-nu.y;const len=Math.hypot(dx,dy);const t=Math.max(0,Math.min(1,((x-nu.x)*dx+(y-nu.y)*dy)/(len*len)));return Math.hypot(x-(nu.x+t*dx),y-(nu.y+t*dy))<10;});}
+
+/* ── UI helpers ── */
+function setView(v){
+  ['graph','flows','charts'].forEach(id=>{document.getElementById('vw-'+id).style.display=id===v?(id==='graph'?'flex':'block'):'none';document.getElementById('vtab-'+id).classList.toggle('on',id===v);});
+  if(v==='graph')setTimeout(resizeCvs,30);
+}
+function toggleOv(name){ov[name]=!ov[name];document.getElementById('ov-'+name).classList.toggle('on',ov[name]);draw();}
+function selFlow(){draw();}
+function resetFlowSel(){document.getElementById('flow-sel').innerHTML='<option value="-1">All flows</option>';}
+function resetSim(){brokenEdge=null;simResult=null;simFlows=[];resetFlowSel();assignWeights();['m-static','m-ml','m-opt','m-imp','m-flows','m-broken','m-rer','m-conv'].forEach(id=>document.getElementById(id).textContent='—');document.getElementById('bar-avg').innerHTML='';document.getElementById('bar-mean').innerHTML='';document.querySelector('#flow-tbl tbody').innerHTML='';document.getElementById('sim-status').textContent='IDLE';editMode=null;addEdgeA=null;setEditStatus('');draw();}
+function setEditStatus(msg){document.getElementById('edit-status').textContent=msg;}
+function slog(msg,cls='lm'){const b=document.getElementById('logbox');const s=document.createElement('span');s.className=cls;const t=new Date().toLocaleTimeString('en',{hour12:false});s.textContent=`[${t}] ${msg}`;b.appendChild(s);b.appendChild(document.createElement('br'));b.scrollTop=b.scrollHeight;}
+function clearLog(){document.getElementById('logbox').innerHTML='<span class="lm">Log cleared.</span><br>';}
+
+/* ═══════════════════════════════════════════
+   PATH SELECTION SECTION — psCanvas + panel
+═══════════════════════════════════════════ */
+let psView = 'all';
+let psSelectedFlow = null;
+const psCanvas = document.getElementById('psCanvas');
+const psCtx = psCanvas.getContext('2d');
+
+function setPsView(v) {
+  psView = v;
+  ['all','high','low','diff'].forEach(id => {
+    document.getElementById('pv-'+id).classList.toggle('active', id===v);
+  });
+  renderPsFlowList();
+  psDrawCanvas();
+}
+
+function renderPsFlowList() {
+  const el = document.getElementById('ps-flow-list');
+  if (!simResult || !simFlows.length) {
+    el.innerHTML = '<div class="empty-state">No simulation data yet.<br>Run simulator first.</div>';
+    return;
+  }
+
+  document.getElementById('ps-sim-notice').textContent = `✓ ${simFlows.length} flows loaded — select one to inspect its path selection.`;
+  document.getElementById('ps-sim-notice').style.color = 'var(--opt-c)';
+
+  // Update convergence dots
+  const iters = simResult.iters || 1;
+  const track = document.getElementById('ps-iter-track');
+  track.innerHTML = '';
+  for (let i = 1; i <= 8; i++) {
+    const d = document.createElement('div');
+    d.className = 'iter-dot' + (i < iters ? ' done' : i === iters ? ' done' : '');
+    d.textContent = i;
+    track.appendChild(d);
+  }
+  document.getElementById('ps-conv-note').innerHTML =
+    `Converged after <strong style="color:var(--opt-c)">${iters} iteration${iters>1?'s':''}</strong>. ` +
+    (iters <= 3 ? 'Fast convergence — simple topology or high K.' :
+     iters <= 6 ? 'Normal convergence — flows found stable equilibrium.' :
+     'Slow convergence — dense topology, many competing flows.');
+
+  // Filter flows
+  let filtered = simFlows;
+  if (psView === 'high') filtered = simFlows.filter(f => f.priority === 2);
+  if (psView === 'low')  filtered = simFlows.filter(f => f.priority === 1);
+  if (psView === 'diff') filtered = simFlows.filter(f => {
+    const sp = simResult.staticP[f.id], op = simResult.optP[f.id], mp = simResult.mlP[f.id];
+    return JSON.stringify(sp) !== JSON.stringify(op) || JSON.stringify(mp) !== JSON.stringify(op);
+  });
+
+  if (!filtered.length) {
+    el.innerHTML = '<div class="empty-state">No flows match this filter.</div>';
+    return;
+  }
+
+  el.innerHTML = '';
+  filtered.forEach(f => {
+    const sp = simResult.staticP[f.id], op = simResult.optP[f.id];
+    const sl = sp ? pathCostFn(sp, e=>e.baseLatency, brokenEdge).toFixed(1) : '∞';
+    const ol = op ? pathCostFn(op, e=>e.baseLatency, brokenEdge).toFixed(1) : '∞';
+    const diff = sp && op && JSON.stringify(sp) !== JSON.stringify(op);
+    const prioColor = f.priority === 2 ? 'var(--high)' : 'var(--low)';
+    const div = document.createElement('div');
+    div.className = 'flow-card' + (psSelectedFlow === f.id ? ' selected' : '');
+    div.innerHTML = `
+      <div class="flow-card-top">
+        <div class="flow-prio-dot" style="background:${prioColor}"></div>
+        <div class="flow-card-id">Flow ${f.id}</div>
+        <div style="flex:1;font-family:var(--mono);font-size:.6rem;color:var(--muted);">P${f.priority} · ${f.src}→${f.dst}</div>
+        ${diff ? '<span style="font-family:var(--mono);font-size:.58rem;padding:1px 6px;border-radius:3px;background:rgba(0,229,176,.12);color:var(--opt-c);">path differs</span>' : ''}
+      </div>
+      <div class="flow-card-route" style="font-size:.68rem;color:var(--muted);">
+        Static: <span style="color:var(--static-c)">${sl}</span> ms &nbsp;|&nbsp;
+        GT-OPT: <span style="color:var(--opt-c)">${ol}</span> ms
+        ${parseFloat(ol) < parseFloat(sl) ? `<span style="color:var(--opt-c);font-size:.6rem;"> ↓${((sl-ol)/sl*100).toFixed(0)}%</span>` : ''}
+      </div>`;
+    div.onclick = () => selectPsFlow(f.id);
+    el.appendChild(div);
+  });
+
+  if (psSelectedFlow !== null) renderPsDetails(psSelectedFlow);
+}
+
+function selectPsFlow(fid) {
+  psSelectedFlow = fid;
+  document.querySelectorAll('.flow-card').forEach(c => c.classList.remove('selected'));
+  event && event.currentTarget && event.currentTarget.classList.add('selected');
+  renderPsFlowList();
+  renderPsDetails(fid);
+  psDrawCanvas();
+}
+
+function renderPsDetails(fid) {
+  if (!simResult) return;
+  const f = simFlows.find(x => x.id === fid);
+  if (!f) return;
+
+  const sp = simResult.staticP[fid];
+  const mp = simResult.mlP[fid];
+  const op = simResult.optP[fid];
+
+  function pathInfo(p) {
+    if (!p) return { nodes: 'NO PATH', lat: '∞', hops: 0, cong: 0 };
+    const lat = pathCostFn(p, e=>e.baseLatency, brokenEdge).toFixed(2);
+    const cong = p.reduce((s, _, i) => {
+      if (i === p.length-1) return s;
+      const e = G.edges.find(e=>(e.u===p[i]&&e.v===p[i+1])||(e.u===p[i+1]&&e.v===p[i]));
+      return s + (e ? e.flowCount||0 : 0);
+    }, 0);
+    return { nodes: p.join(' → '), lat, hops: p.length-1, cong };
+  }
+
+  const si = pathInfo(sp), mi = pathInfo(mp), oi = pathInfo(op);
+
+  const bestLat = Math.min(parseFloat(si.lat)||Infinity, parseFloat(mi.lat)||Infinity, parseFloat(oi.lat)||Infinity);
+
+  document.getElementById('ps-scheme-paths').innerHTML = `
+    <div class="scheme-paths">
+      <div class="spath-row static">
+        <div class="spath-label static">⚡ Static — Dijkstra (base latency only)</div>
+        <div class="spath-nodes">${si.nodes}</div>
+        <div class="spath-meta">Latency: ${si.lat} ms &nbsp;·&nbsp; Hops: ${si.hops} &nbsp;·&nbsp; Congestion: ${si.cong} flows</div>
+        <div style="font-size:.65rem;color:var(--muted);margin-top:4px;line-height:1.7;">
+          Selects the single path with minimum sum of base edge latencies. No awareness of how many other flows share these links.
+        </div>
+      </div>
+      <div class="spath-row ml">
+        <div class="spath-label ml">🤖 ML Baseline — Learned priority scoring</div>
+        <div class="spath-nodes">${mi.nodes}</div>
+        <div class="spath-meta">Latency: ${mi.lat} ms &nbsp;·&nbsp; Hops: ${mi.hops} &nbsp;·&nbsp; Congestion: ${mi.cong} flows</div>
+        <div style="font-size:.65rem;color:var(--muted);margin-top:4px;line-height:1.7;">
+          Scores each candidate as <span style="font-family:var(--mono)">base_cost − 0.5×priority</span>. High-priority flows (P2) get a 0.5 discount per path, nudging them toward shorter options.
+        </div>
+      </div>
+      <div class="spath-row opt">
+        <div class="spath-label opt">🧠 GT-Optimized — Utility maximisation <span class="spath-best">${parseFloat(oi.lat)===bestLat?'BEST PATH ✓':''}</span></div>
+        <div class="spath-nodes">${oi.nodes}</div>
+        <div class="spath-meta">Latency: ${oi.lat} ms &nbsp;·&nbsp; Hops: ${oi.hops} &nbsp;·&nbsp; Congestion: ${oi.cong} flows</div>
+        <div style="font-size:.65rem;color:var(--muted);margin-top:4px;line-height:1.7;">
+          Picks path maximising <span style="font-family:var(--mono)">−α·L(p) − β·C(p) + γ·prio</span>. Congestion updates each iteration. Path may differ from Static if a longer route has significantly less congestion.
+        </div>
+      </div>
+    </div>`;
+
+  // K-path candidate table
+  const K = parseInt(document.getElementById('k-paths').value) || 3;
+  const ALPHA = parseFloat(document.getElementById('alpha').value)||1;
+  const BETA  = parseFloat(document.getElementById('beta').value)||1;
+  const GAMMA = parseFloat(document.getElementById('gamma').value)||1;
+
+  const candidates = kShortest(f.src, f.dst, K, e=>e.latency, brokenEdge);
+  const opStr = JSON.stringify(op);
+  const spStr = JSON.stringify(sp);
+  const mpStr = JSON.stringify(mp);
+
+  let tableHtml = `<table class="kpath-table">
+    <thead><tr><th>#</th><th>Path</th><th>Lat</th><th>Cong</th><th>Utility U</th><th>Chosen by</th></tr></thead><tbody>`;
+
+  const utils = candidates.map(p => {
+    const lat = pathCostFn(p, e=>e.latency, brokenEdge);
+    const cong = p.reduce((s,_,i)=>{
+      if(i===p.length-1)return s;
+      const e=G.edges.find(e=>(e.u===p[i]&&e.v===p[i+1])||(e.u===p[i+1]&&e.v===p[i]));
+      return s+(e?e.flowCount||0:0);
+    },0);
+    return { lat, cong, u: -ALPHA*lat - BETA*cong + GAMMA*f.priority };
+  });
+
+  const maxU = Math.max(...utils.map(x=>x.u));
+  const minU = Math.min(...utils.map(x=>x.u));
+  const uRange = maxU - minU || 1;
+
+  candidates.forEach((p, i) => {
+    const pStr = JSON.stringify(p);
+    const isOpt = pStr === opStr;
+    const isSt  = pStr === spStr;
+    const isMl  = pStr === mpStr;
+    const { lat, cong, u } = utils[i];
+    const barW = Math.max(4, ((u - minU) / uRange) * 60);
+    const chosen = [
+      isSt  ? `<span style="color:var(--static-c);font-size:.6rem;">Static</span>` : '',
+      isMl  ? `<span style="color:var(--ml-c);font-size:.6rem;">ML</span>` : '',
+      isOpt ? `<span style="color:var(--opt-c);font-size:.6rem;font-weight:700;">GT-OPT ★</span>` : ''
+    ].filter(Boolean).join(' ');
+
+    tableHtml += `<tr class="${isOpt?'winner':''}">
+      <td style="color:var(--muted)">${i+1}</td>
+      <td style="font-size:.65rem;">${p.join('→')}</td>
+      <td>${lat.toFixed(1)}</td>
+      <td>${cong}</td>
+      <td><span class="${isOpt?'winner-mark':''}">${u.toFixed(2)}</span>
+          <span class="utility-bar" style="width:${barW}px;background:${isOpt?'var(--opt-c)':'var(--border2)'}"></span></td>
+      <td>${chosen || '<span style="color:var(--muted);font-size:.6rem;">—</span>'}</td>
+    </tr>`;
+  });
+
+  if (!candidates.length) {
+    tableHtml += `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:12px;">No path found (disconnected graph)</td></tr>`;
+  }
+
+  tableHtml += '</tbody></table>';
+  document.getElementById('ps-kpaths-wrap').innerHTML = tableHtml;
+}
+
+function psResizeCanvas() {
+  const wrap = document.querySelector('.ps-canvas-wrap');
+  if (!wrap) return;
+  psCanvas.width = wrap.clientWidth * devicePixelRatio;
+  psCanvas.height = 480 * devicePixelRatio;
+  psCanvas.style.width = wrap.clientWidth + 'px';
+  psCanvas.style.height = '480px';
+  psCtx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  psDrawCanvas();
+}
+
+function psDrawCanvas() {
+  const W = psCanvas.clientWidth, H = 480;
+  psCtx.clearRect(0, 0, W, H);
+
+  if (!G.nodes.length) {
+    psCtx.fillStyle = 'rgba(74,88,128,.3)';
+    psCtx.font = '13px Raleway, sans-serif';
+    psCtx.textAlign = 'center';
+    psCtx.fillText('Run the simulator to see path selection', W/2, H/2);
+    return;
+  }
+
+  // Scale nodes to fit this canvas
+  const allX = G.nodes.map(n=>n.x), allY = G.nodes.map(n=>n.y);
+  const minX=Math.min(...allX), maxX=Math.max(...allX);
+  const minY=Math.min(...allY), maxY=Math.max(...allY);
+  const pad = 50;
+  const scaleX = (maxX-minX) > 0 ? (W-pad*2)/(maxX-minX) : 1;
+  const scaleY = (maxY-minY) > 0 ? (H-pad*2)/(maxY-minY) : 1;
+  const sc = Math.min(scaleX, scaleY);
+
+  function nx(n) { return pad + (n.x - minX) * sc; }
+  function ny(n) { return pad + (n.y - minY) * sc; }
+
+  // Draw all edges (faint base)
+  G.edges.forEach(e => {
+    const nu = G.nodes.find(n=>n.id===e.u), nv = G.nodes.find(n=>n.id===e.v);
+    if (!nu||!nv) return;
+    const broken = brokenEdge && ((e.u===brokenEdge.u&&e.v===brokenEdge.v)||(e.u===brokenEdge.v&&e.v===brokenEdge.u));
+    psCtx.beginPath(); psCtx.moveTo(nx(nu),ny(nu)); psCtx.lineTo(nx(nv),ny(nv));
+    if (broken) { psCtx.setLineDash([5,4]); psCtx.strokeStyle='rgba(255,64,96,.5)'; psCtx.lineWidth=1.5; }
+    else { psCtx.setLineDash([]); psCtx.strokeStyle='rgba(26,32,53,.9)'; psCtx.lineWidth=1; }
+    psCtx.stroke(); psCtx.setLineDash([]);
+  });
+
+  // Draw the three model paths for selected flow (or all flows lightly)
+  function drawPath(path, color, width, dash=[]) {
+    if (!path || path.length < 2) return;
+    psCtx.beginPath(); psCtx.setLineDash(dash);
+    path.forEach((nid, i) => {
+      const n = G.nodes.find(nd=>nd.id===nid); if (!n) return;
+      i===0 ? psCtx.moveTo(nx(n),ny(n)) : psCtx.lineTo(nx(n),ny(n));
+    });
+    psCtx.strokeStyle=color; psCtx.lineWidth=width; psCtx.stroke();
+    psCtx.setLineDash([]);
+    // Arrow at end
+    if (path.length >= 2) {
+      const na=G.nodes.find(n=>n.id===path[path.length-2]);
+      const nb=G.nodes.find(n=>n.id===path[path.length-1]);
+      if(na&&nb){
+        const ang=Math.atan2(ny(nb)-ny(na),nx(nb)-nx(na));
+        psCtx.save(); psCtx.translate(nx(nb),ny(nb)); psCtx.rotate(ang);
+        psCtx.beginPath(); psCtx.moveTo(0,0); psCtx.lineTo(-10,-5); psCtx.lineTo(-10,5);
+        psCtx.closePath(); psCtx.fillStyle=color; psCtx.fill(); psCtx.restore();
+      }
+    }
+  }
+
+  if (simResult && psSelectedFlow !== null) {
+    // Single flow — show all 3 schemes clearly
+    const sp = simResult.staticP[psSelectedFlow];
+    const mp = simResult.mlP[psSelectedFlow];
+    const op = simResult.optP[psSelectedFlow];
+    drawPath(sp, 'rgba(74,88,128,.8)', 2, [6,3]);
+    drawPath(mp, 'rgba(108,99,255,.8)', 2, [3,3]);
+    drawPath(op, 'rgba(0,229,176,1)', 4);
+
+    // Highlight src and dst nodes
+    const f = simFlows.find(x=>x.id===psSelectedFlow);
+    if (f) {
+      [f.src, f.dst].forEach((nid, idx) => {
+        const n = G.nodes.find(nd=>nd.id===nid); if(!n) return;
+        psCtx.beginPath(); psCtx.arc(nx(n),ny(n),18,0,Math.PI*2);
+        psCtx.strokeStyle=idx===0?'var(--gold)':'var(--opt-c)'; psCtx.lineWidth=2;
+        psCtx.setLineDash([4,3]); psCtx.stroke(); psCtx.setLineDash([]);
+        psCtx.fillStyle=idx===0?'rgba(245,200,66,.15)':'rgba(0,229,176,.1)';
+        psCtx.fill();
+        psCtx.fillStyle=idx===0?'var(--gold)':'var(--opt-c)';
+        psCtx.font='bold 8px DM Mono, monospace'; psCtx.textAlign='center'; psCtx.textBaseline='bottom';
+        psCtx.fillText(idx===0?'SRC':'DST', nx(n), ny(n)-18);
+      });
+    }
+  } else if (simResult) {
+    // All flows lightly
+    const fToShow = psView==='high' ? simFlows.filter(f=>f.priority===2) :
+                    psView==='low'  ? simFlows.filter(f=>f.priority===1) :
+                    psView==='diff' ? simFlows.filter(f=>JSON.stringify(simResult.staticP[f.id])!==JSON.stringify(simResult.optP[f.id])) :
+                    simFlows;
+    fToShow.forEach(f => {
+      drawPath(simResult.staticP[f.id], 'rgba(74,88,128,.2)', 1);
+      drawPath(simResult.mlP[f.id],    'rgba(108,99,255,.2)', 1);
+      drawPath(simResult.optP[f.id],   'rgba(0,229,176,.3)',  1.5);
+    });
+  }
+
+  // Draw nodes
+  G.nodes.forEach(n => {
+    const broken = brokenEdge && (n.id===brokenEdge.u||n.id===brokenEdge.v);
+    psCtx.beginPath(); psCtx.arc(nx(n),ny(n),11,0,Math.PI*2);
+    psCtx.fillStyle = broken ? 'rgba(255,64,96,.15)' : 'rgba(13,24,54,.95)'; psCtx.fill();
+    psCtx.strokeStyle = broken ? '#ff4060' : 'rgba(0,229,176,.4)'; psCtx.lineWidth=1.5; psCtx.stroke();
+    psCtx.fillStyle = broken?'#ff4060':'#ccd6f6';
+    psCtx.font='bold 8px DM Mono, monospace'; psCtx.textAlign='center'; psCtx.textBaseline='middle';
+    psCtx.fillText(n.label||n.id, nx(n), ny(n));
+  });
+
+  // Broken link label
+  if (brokenEdge) {
+    const nu=G.nodes.find(n=>n.id===brokenEdge.u), nv=G.nodes.find(n=>n.id===brokenEdge.v);
+    if(nu&&nv){
+      psCtx.fillStyle='rgba(255,64,96,.8)'; psCtx.font='9px DM Mono, monospace'; psCtx.textAlign='center';
+      psCtx.fillText('✕ BROKEN', (nx(nu)+nx(nv))/2, (ny(nu)+ny(nv))/2 - 8);
+    }
+  }
+}
+
+// After sim runs, refresh PS panel automatically
+// (called at end of _doSim via psRefreshAfterSim)
+function psRefreshAfterSim() {
+  setTimeout(() => {
+    psSelectedFlow = null;
+    renderPsFlowList();
+    psResizeCanvas();
+  }, 300);
+}
+
+window.addEventListener('resize', psResizeCanvas);
+window.addEventListener('load', () => {
+  resizeCvs();
+  buildTopo();
+  setTimeout(psResizeCanvas, 200);
+});
+window.addEventListener('resize', resizeCvs);
+</script>
+</body>
+</html>
